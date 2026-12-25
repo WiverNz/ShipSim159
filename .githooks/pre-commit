@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+set -eo pipefail
+
+# Inspect the index column only. A partially staged file can differ on disk.
+git diff --cached --name-only --no-renames --diff-filter=AMT -z -- |
+    xargs -0 -r git -c core.quotePath=false --literal-pathspecs ls-files --eol -- |
+    awk -F '\t' '
+        $1 ~ /^i\/(crlf|mixed) / && $1 !~ /attr\/-text/ {
+            if (!bad++) print "Staged text contains CRLF. Save with LF and stage the intended changes again:"
+            print "  " $2
+        }
+        END { if (bad) exit 1 }
+    ' >&2

@@ -3,6 +3,24 @@
 These scripts are shared by all agents and developers. Run from any checkout; no Codex,
 Claude or machine-local notes are required. They do not install permission rules.
 
+## Git line endings
+
+The repository uses LF for text. EditorConfig sets the default on save and
+Git normalizes text on staging. To enable the staged-file check in a new
+checkout, run `git config --local core.hooksPath .githooks` from the root.
+Check for an existing hooks path first. On Unix, ensure the script is executable
+with `chmod +x .githooks/pre-commit`. Git for Windows includes Bash and awk.
+
+Run `git hook run pre-commit` to test without committing. The hook checks the
+index and leaves partial staging intact. Save flagged files with LF and stage
+the intended changes again. For a fully staged file with legacy CRLF in the
+index, use `git add --renormalize -- path/to/file`.
+
+Git prints conversion warnings during staging, before the hook runs. Use
+`git config --local core.safecrlf false` to allow automatic conversion silently
+in this checkout. Use `git config --local --unset core.safecrlf` to restore
+the inherited warning policy.
+
 ## Unity checks (Windows and WSL)
 
 Requires Windows PowerShell 5.1 or PowerShell on Windows, plus the Unity version in

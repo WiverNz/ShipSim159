@@ -1,0 +1,14 @@
+* text=auto eol=lf
+
+# Preserve Unity assets and source art byte for byte, including ASCII FBX files.
+*.blend binary
+*.fbx binary
+*.dds binary
+*.hdr binary
+*.jpg binary
+*.jpeg binary
+*.png binary
+*.ogg binary
+*.wav binary
+*.gz binary
+*.pyc binary

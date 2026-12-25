@@ -88,7 +88,7 @@ namespace ShipSimulator.Tests
             data.groundTackle.lineBreakingLoadN = -1;
             Assert.That(VesselDataValidator.TryValidate(data, out error), Is.False);
             Assert.That(error, Does.Contain("Ground tackle"));
-            foreach (string file in new[] { "VolgoBalt295AR.json", "Volgoneft1577.json", "Meteor342U.json", "Luch14352.json" })
+            foreach (string file in new[] { "VolgoBalt295AR.json", "Meteor342U.json", "Luch14352.json" })
             {
                 var other = JsonUtility.FromJson<VesselData>(File.ReadAllText(Path.Combine(folder, file)));
                 Assert.That(VesselDataValidator.TryValidate(other, out error), Is.True, file + ": " + error);

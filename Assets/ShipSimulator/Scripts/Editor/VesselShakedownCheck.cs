@@ -56,6 +56,21 @@ namespace ShipSimulator.Editor
         }
 
         public static void Run() => RunAt(0);
+        public static void RunVolgoneft()
+        {
+            var entries = VesselCatalogue.Load().Entries;
+            for (int i = 0; i < entries.Count; i++)
+            {
+                if (entries[i].id != "volgoneft-1577") continue;
+                SessionState.SetBool("ShipSimulator.Shakedown.TankerOnly", true);
+                // Let the editor finish indexing before the Play Mode domain reload.
+                int index = i;
+                EditorApplication.delayCall += () => RunAt(index);
+                return;
+            }
+            throw new InvalidOperationException("Volgoneft missing from catalogue.");
+        }
+
         public static void RunFastCrafts() => RunAt(3);
         public static void RunPushUnits() => RunAt(5);
 
@@ -167,6 +182,12 @@ namespace ShipSimulator.Editor
                             failed = true;
                             Debug.LogError("VESSEL_SHAKEDOWN|FAIL: " + error.Message);
                             ReportContacts(ship);
+                        }
+                        if (SessionState.GetBool("ShipSimulator.Shakedown.TankerOnly", false))
+                        {
+                            SessionState.SetBool("ShipSimulator.Shakedown.TankerOnly", false);
+                            Finish();
+                            return;
                         }
                         SessionState.SetInt(IndexKey, index + 1);
                         Advance(1, now);

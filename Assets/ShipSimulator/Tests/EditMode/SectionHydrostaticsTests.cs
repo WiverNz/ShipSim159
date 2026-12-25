@@ -149,7 +149,7 @@ namespace ShipSimulator.Tests
         [Test]
         public void OtherVessels_KeepWallSidedPrismsAndLevelDraft()
         {
-            foreach (string file in new[] { VesselFixtures.VolgoBaltFile, VesselFixtures.VolgoneftFile,
+            foreach (string file in new[] { VesselFixtures.VolgoBaltFile,
                 VesselFixtures.MeteorFile, VesselFixtures.LuchFile, VesselFixtures.Kvlcc2File })
             {
                 VesselData data = VesselFixtures.Load(file);

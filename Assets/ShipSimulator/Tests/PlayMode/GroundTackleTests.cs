@@ -488,9 +488,71 @@ namespace ShipSimulator.Tests
             return samples.ToArray();
         }
 
-        private ShipPhysicsController Spawn(float depth)
+        [UnityTest]
+        public IEnumerator Volgoneft_PaysOutAndMakesFastAtAnEightMetreBerth()
         {
-            GameObject vessel = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath));
+            var ship = Spawn(8, "Assets/ShipSimulator/Prefabs/Vessels/Volgoneft1577.prefab");
+            var tackle = ship.GroundTackle;
+            Assert.That(tackle.AnchorCount, Is.EqualTo(3));
+            Assert.That(tackle.StationCount, Is.EqualTo(10));
+            tackle.SetChainCommand(Port, ChainCommand.LetGo);
+            Run(ship, 25);
+            Assert.That(tackle.Phase(Port), Is.EqualTo(AnchorPhase.Bottom));
+            Assert.That(tackle.PassLine(0, Shore("VN", new Vector3(15, 2, 61))), Is.Null);
+            Run(ship, 5);
+            Assert.That(tackle.LineCount, Is.EqualTo(1));
+            Assert.That(ship.Body.mass, Is.EqualTo(6513000).Within(1));
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator Volgoneft_TransfersAtRatedFlowAndDrivesItsOwnShafts()
+        {
+            var ship = Spawn(20, "Assets/ShipSimulator/Prefabs/Vessels/Volgoneft1577.prefab");
+            var lods = ship.GetComponentInChildren<LODGroup>().GetLODs();
+            Assert.That(lods.Length, Is.EqualTo(3));
+            int previous = int.MaxValue;
+            foreach (var level in lods)
+            {
+                int triangles = 0;
+                foreach (Renderer renderer in level.renderers)
+                {
+                    var mesh = renderer.GetComponent<MeshFilter>().sharedMesh;
+                    for (int i = 0; i < mesh.subMeshCount; i++) triangles += (int)mesh.GetIndexCount(i) / 3;
+                }
+                Assert.That(triangles, Is.Positive.And.LessThan(previous));
+                previous = triangles;
+                Debug.Log($"VN LOD {level.screenRelativeTransitionHeight} triangles {triangles}");
+            }
+            float initial = ship.CompartmentMassKg(0);
+            ship.TransferTo(0);
+            ship.TransferTo(1);
+            Run(ship, 10);
+            Assert.That(initial - ship.CompartmentMassKg(0), Is.EqualTo(1875).Within(5));
+            Assert.That(ship.CurrentMassKg, Is.EqualTo(6513000).Within(1));
+            Assert.That(ship.Body.centerOfMass.x, Is.Positive);
+            ship.StopLoading();
+            ship.SetTankPreset(1);
+            Assert.That(ship.CurrentMassKg, Is.EqualTo(4402000).Within(1));
+            Run(ship, 50);
+            ship.SetTankPreset(2);
+            Run(ship, 50);
+            Assert.That(ship.CurrentMassKg, Is.EqualTo(6513000).Within(1));
+            float fuel = ship.FuelKg;
+            ship.SetEngineCommand(0, 1);
+            var timer = Stopwatch.StartNew();
+            Run(ship, 60);
+            timer.Stop();
+            Debug.Log($"VN 60s physics elapsed {timer.ElapsedMilliseconds} ms, fuel {fuel - ship.FuelKg} kg");
+            Assert.That(ship.FuelKg, Is.LessThan(fuel));
+            Assert.That(ship.ShaftRpm(0), Is.GreaterThan(300));
+            Assert.That(Mathf.Abs(ship.ShaftRpm(1)), Is.LessThan(10));
+            yield return null;
+        }
+
+        private ShipPhysicsController Spawn(float depth, string path = PrefabPath)
+        {
+            GameObject vessel = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(path));
             created.Add(vessel);
             var ship = vessel.GetComponent<ShipPhysicsController>();
             ship.ManualStepping = true;

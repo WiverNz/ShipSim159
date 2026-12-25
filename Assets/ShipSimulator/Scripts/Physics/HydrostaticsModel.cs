@@ -118,11 +118,11 @@ namespace ShipSimulator.Physics
 
         // Squat lowers the effective water surface, which is the hydrostatic equivalent of the pressure drop
         // around a moving hull in shallow water: the ship sinks and trims instead of reporting a number.
-        public void Apply(Rigidbody body, Transform frame, float waterLevel, float bowSquatM, float sternSquatM)
+        public void Apply(Rigidbody body, Transform frame, float waterLevel, float bowSquatM, float sternSquatM, Vector3 waveWind = default)
         {
             if (sections != null)
             {
-                ApplySections(body, frame, waterLevel, bowSquatM, sternSquatM);
+                ApplySections(body, frame, waterLevel, bowSquatM, sternSquatM, waveWind);
                 return;
             }
             float weightDensity = p.Rho * VesselParameters.Gravity;
@@ -144,27 +144,38 @@ namespace ShipSimulator.Physics
         // Columns are vertical in the body frame and immersed to the local water surface. Their forces are
         // summed here and applied once, which is the same resultant as one force per column at a fraction of
         // the engine calls. Immersion above the cap saturates; a dry or non-finite immersion adds nothing.
-        private void ApplySections(Rigidbody body, Transform frame, float waterLevel, float bowSquatM, float sternSquatM)
+        private void ApplySections(Rigidbody body, Transform frame, float waterLevel, float bowSquatM, float sternSquatM, Vector3 waveWind = default)
         {
             float weightDensity = p.Rho * VesselParameters.Gravity;
             Vector3 origin = frame.position, right = frame.right, up = frame.up, forward = frame.forward;
             Vector3 centre = body.worldCenterOfMass, velocity = body.linearVelocity, spin = body.angularVelocity;
             float lift = 0f, torqueX = 0f, torqueZ = 0f;
             // Scalar arithmetic: this loop visits every column each physics step.
+            // Estimated wind sea. Resolve wave slope across the beam once per station.
+            float amplitude = Mathf.Clamp01(waveWind.sqrMagnitude / 256f) * .14f;
+            Vector3 k = waveWind.normalized * (2 * Mathf.PI / 42);
+            float phase = Vector3.Dot(origin, k) - Time.fixedTime * Mathf.Sqrt(VesselParameters.Gravity * k.magnitude);
             float reach = Mathf.Abs(right.y) * sections.Table.stripHalfWidthM;
             for (int i = 0; i < sections.StationCount; i++)
             {
                 float z = sections.StationZ(i);
                 float surface = waterLevel - SquatAt(z, bowSquatM, sternSquatM);
+                float slope = 0;
+                if (amplitude > 0)
+                {
+                    float angle = phase + z * Vector3.Dot(forward, k);
+                    surface += amplitude * Mathf.Sin(angle);
+                    slope = amplitude * Mathf.Cos(angle) * Vector3.Dot(right, k);
+                }
                 float baseX = origin.x + forward.x * z + up.x * p.KeelLocalY - centre.x;
                 float baseY = origin.y + forward.y * z + up.y * p.KeelLocalY;
                 float baseZ = origin.z + forward.z * z + up.z * p.KeelLocalY - centre.z;
-                if (surface <= baseY - reach) continue;
+                if (surface <= baseY - reach - Mathf.Abs(slope) * sections.Table.stripHalfWidthM) continue;
                 float weight = sections.Weight(i);
                 for (int j = 0; j < sections.StripCount; j++)
                 {
                     float x = sections.StripX(j);
-                    float immersion = surface - (baseY + right.y * x);
+                    float immersion = surface - (baseY + (right.y - slope) * x);
                     if (!(immersion > 0f)) continue;
                     sections.Lookup(i, j, immersion, out float area, out float moment, out float breadth);
                     if (area <= 0f) continue;
@@ -180,6 +191,8 @@ namespace ShipSimulator.Physics
                 }
             }
             body.AddForce(new Vector3(0f, lift, 0f), ForceMode.Force);
+            if (p.FreeSurfaceMoment > 0)
+                body.AddTorque(forward * (VesselParameters.Gravity * p.FreeSurfaceMoment * right.y));
             body.AddTorque(new Vector3(torqueX, 0f, torqueZ), ForceMode.Force);
             float rollRate = Vector3.Dot(spin, forward);
             body.AddTorque(-forward * (RollDampingNmsPerRad * rollRate), ForceMode.Force);

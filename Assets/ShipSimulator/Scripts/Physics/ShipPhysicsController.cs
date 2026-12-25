@@ -47,6 +47,55 @@ namespace ShipSimulator.Physics
         private Vector3 relativeWaterVelocity;
         private float effectiveDraft;
         private LoadingState loading;
+        public ShipSimulator.Visuals.TankerEquipment Tanker { get; private set; }
+        private int fuelIndex = -1;
+        private float consumed, transferRemainder;
+        private int transferSource = -1, transferTarget = -1;
+        public float FuelKg => fuelIndex < 0 ? 0 : loading.massKg[fuelIndex];
+
+        public void SetTankPreset(int preset)
+        {
+            if (!Tanker || preset < 0 || preset > 2) return;
+            if (body.linearVelocity.magnitude > data.loading.maximumTransferSpeedMps)
+            {
+                loadingStatus = "STOP TO CHANGE PRESET";
+                return;
+            }
+            StopLoading();
+            loading = LoadingModel.Initial(data, preset == 2 ? 1 : 0);
+            if (preset == 1)
+                for (int i = 0; i < loading.massKg.Length; i++)
+                    loading.massKg[i] = data.loading.compartments[i].ballastedKg;
+            consumed = 0;
+            ApplyLoading(VesselParameters.Create(data, loading));
+        }
+
+        public void TransferTo(int target)
+        {
+            if (!Tanker || target < 0 || target >= loading.commands.Length) return;
+            if (transferSource < 0)
+            {
+                StopLoading();
+                transferSource = target;
+                loadingStatus = "SELECT DESTINATION";
+                return;
+            }
+            transferTarget = target;
+            loadingStatus = "TRANSFER SELECTED";
+        }
+
+        private void StepTanker(float dt)
+        {
+            if (Tanker.AvailableKw < 70) bowThrusterCommand = 0;
+            if (FuelKg <= 0) { SetThrottleCommand(0); return; }
+            for (int i = 0; i < EngineCount; i++)
+                consumed += dt * data.engine.powerPerEngineW * .001f * model.Shafts[i].FuelFraction *
+                    Mathf.Abs(ShaftRpm(i)) / data.engine.ratedPropellerRpm * data.loading.fuelKgPerKwh / 3600;
+            if (consumed < 1) return;
+            loading.massKg[fuelIndex] = Mathf.Max(0, FuelKg - consumed);
+            consumed = 0;
+            ApplyLoading(VesselParameters.Create(data, loading, parameters));
+        }
         public bool HasLoading => loading != null;
         public LoadingState CaptureLoading() => loading?.Copy();
         private string loadingStatus = "STOPPED";
@@ -56,11 +105,14 @@ namespace ShipSimulator.Physics
         public void SetLoadingCommand(int index, float command)
         {
             if (loading == null || index < 0 || index >= loading.commands.Length || float.IsNaN(command) || float.IsInfinity(command)) return;
+            if (transferSource >= 0) StopLoading();
             loading.commands[index] = Mathf.Clamp(command, -1, 1);
         }
 
         public void StopLoading()
         {
+            transferSource = transferTarget = -1;
+            transferRemainder = 0;
             if (loading != null) Array.Clear(loading.commands, 0, loading.commands.Length);
         }
 
@@ -143,6 +195,8 @@ namespace ShipSimulator.Physics
                 enabled = false;
                 return;
             }
+            Tanker = GetComponent<ShipSimulator.Visuals.TankerEquipment>();
+            if (Tanker) fuelIndex = Array.FindIndex(data.loading.compartments, c => c.id == "Fuel");
             ConfigureLoading(data.massProperties.loadFraction);
         }
 
@@ -202,6 +256,7 @@ namespace ShipSimulator.Physics
         {
             using var measurement = PerformanceMarker.Auto();
             if (model == null) return;
+            if (Tanker) StepTanker(dt);
             StepLoading(dt);
             if (grounding != null && grounding.isActiveAndEnabled) grounding.Step(dt);
             if (tackle != null && tackle.isActiveAndEnabled) tackle.Step(dt);
@@ -256,7 +311,8 @@ namespace ShipSimulator.Physics
             diagnostics.SupportLiftN = SupportModel.Apply(parameters, body, transform,
                 waterLevel, diagnostics.SupportFraction);
 
-            hydrostatics.Apply(body, transform, waterLevel, diagnostics.BowSquatM, diagnostics.SternSquatM);
+            hydrostatics.Apply(body, transform, waterLevel, diagnostics.BowSquatM, diagnostics.SternSquatM,
+                Tanker ? windVelocityMps : Vector3.zero);
             effectiveDraft = Mathf.Max(KeelDepth(0.5f * parameters.Lpp), KeelDepth(0f), KeelDepth(-0.5f * parameters.Lpp));
             // Skegs and foils reach below the lifted hull, so they set the clearance that matters.
             if (SupportModel.Lifts(data.support))
@@ -370,6 +426,9 @@ namespace ShipSimulator.Physics
 
         public void RestoreVoyage(ShipSimulator.Persistence.VoyageSave save)
         {
+            transferSource = transferTarget = -1;
+            transferRemainder = 0;
+            consumed = 0;
             if (save.loading != null && save.loading.present)
             {
                 LoadingModel.Validate(data, save.loading);
@@ -421,15 +480,47 @@ namespace ShipSimulator.Physics
             if (loading == null || dt <= 0) return;
             bool active = false;
             foreach (float command in loading.commands) active |= command != 0;
-            if (!active) { loadingStatus = "STOPPED"; return; }
+            if (!active && transferTarget < 0)
+            {
+                loadingStatus = transferSource >= 0 ? "SELECT DESTINATION" : "STOPPED";
+                return;
+            }
             foreach (float command in engineCommands)
                 if (Mathf.Abs(command) > .001f) { loadingStatus = "STOP ENGINES TO TRANSFER"; return; }
             if (body.linearVelocity.magnitude > data.loading.maximumTransferSpeedMps)
             { loadingStatus = "TRANSFER PAUSED: VESSEL MOVING"; return; }
             bool accessible = Mechanisms == null || (!Mechanisms.HatchesMoving &&
                 Mechanisms.Target == ShipSimulator.Visuals.HatchPosition.HalfOpen);
-            bool changed = LoadingModel.Step(data, loading, dt, accessible);
-            loadingStatus = changed ? "TRANSFERRING" : "LIMIT REACHED / OPEN HATCHES HALFWAY";
+            float rate = 1;
+            if (Tanker)
+            {
+                var spec = data.loading;
+                bool cargo = false, ballast = false;
+                for (int i = 0; i < loading.commands.Length; i++)
+                {
+                    if (loading.commands[i] == 0 && i != transferSource) continue;
+                    cargo |= spec.compartments[i].kind == "cargo";
+                    ballast |= spec.compartments[i].kind == "ballast";
+                }
+                int demand = Tanker.AuxiliaryKw + (cargo ? Tanker.PumpKw : 0) + (ballast ? 32 : 0);
+                if (demand > Tanker.AvailableKw || (cargo && Tanker.Pumps == 0))
+                { loadingStatus = "CHECK PUMPS / POWER"; return; }
+                rate = Tanker.Pumps == 3 ? spec.strippingPumpM3H / (2 * spec.cargoPumpM3H) : Tanker.Pumps * .5f;
+                if (transferTarget >= 0)
+                {
+                    var c = spec.compartments[transferSource];
+                    float kg = dt * c.transferKgPerSecond * (cargo ? rate : 1) + transferRemainder;
+                    float moved = LoadingModel.Transfer(data, loading, transferSource, transferTarget, kg);
+                    transferRemainder = kg - moved;
+                    if (moved <= 0)
+                    { StopLoading(); return; }
+                    loadingStatus = "TRANSFERRING";
+                    ApplyLoading(VesselParameters.Create(data, loading, parameters));
+                    return;
+                }
+            }
+            bool changed = LoadingModel.Step(data, loading, dt, accessible, rate);
+            loadingStatus = changed ? "TRANSFERRING" : Tanker ? "LIMIT REACHED" : "LIMIT REACHED / OPEN HATCHES HALFWAY";
             if (changed) ApplyLoading(VesselParameters.Create(data, loading, parameters));
         }
 

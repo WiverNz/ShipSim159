@@ -377,6 +377,7 @@ namespace ShipSimulator.Tests
             ship.SetWindVelocity(new Vector3(8, 0, 0));
             Run(ship, sound, 20f);
             bool volgoDon = id == "volgodon-507b";
+            bool reversing = volgoDon || id == "volgoneft-1577";
             Assert.That(sound.Profile.name, Is.EqualTo(id));
             for (int i = 0; i < ship.EngineCount; i++)
             {
@@ -384,13 +385,13 @@ namespace ShipSimulator.Tests
                 if (id == "luch-14352") Assert.That(sound.EngineLayer(i, "Wash"), Is.Null, "Luch: a waterjet, not the recorded propeller wash.");
                 else Assert.That(sound.EngineLayer(i, "Wash").Volume, Is.GreaterThan(0.01f), id + ": its propeller churns the water.");
                 Assert.That(sound.EngineLayer(i, "FiringLow") != null, Is.EqualTo(volgoDon), id + " firing layer");
-                Assert.That(sound.EngineLayer(i, "AirBrake") != null, Is.EqualTo(volgoDon), id + " starting air");
-                Assert.That(sound.EngineLayer(i, "Blade") != null, Is.EqualTo(volgoDon), id + " blade rate");
+                Assert.That(sound.EngineLayer(i, "AirBrake") != null, Is.EqualTo(reversing), id + " starting air");
+                Assert.That(sound.EngineLayer(i, "Blade") != null, Is.EqualTo(reversing), id + " blade rate");
             }
             Assert.That(sound.WaterLayer("WindSteady").Volume, Is.GreaterThan(0.01f), id + " hears the wind.");
             Assert.That(sound.HatchLayer(0, "Pump") != null, Is.EqualTo(volgoDon), id + " hatch covers");
-            Assert.That(sound.AnchorLayer(0, "Run") != null, Is.EqualTo(volgoDon), id + " ground tackle");
-            if (!volgoDon)
+            Assert.That(sound.AnchorLayer(0, "Run") != null, Is.EqualTo(reversing), id + " ground tackle");
+            if (!reversing)
             {
                 Assert.That(sound.DisabledLayers, Has.Some.StartsWith("engine firing"));
                 Assert.That(sound.DisabledLayers, Has.Some.StartsWith("hatch covers"));
@@ -402,7 +403,7 @@ namespace ShipSimulator.Tests
             int played = sound.EventsPlayed;
             ship.SetThrottleCommand(-0.7f);
             Run(ship, sound, 30f);
-            if (!volgoDon) Assert.That(sound.EventsPlayed, Is.EqualTo(played), id + ": a reversal plays no starting air.");
+            if (!reversing) Assert.That(sound.EventsPlayed, Is.EqualTo(played), id + ": a reversal plays no starting air.");
             Record(new Result { name = "vessel " + id, activeVoices = sound.ActiveVoices, notes = string.Join("; ", sound.DisabledLayers) });
             yield return null;
         }

@@ -1,0 +1,26 @@
+{
+  "regressionPlay": {
+    "total": "207",
+    "passed": "207",
+    "failed": "0",
+    "skipped": "0",
+    "duration": "377.7492474",
+    "start-time": "2026-12-25 22:45:57Z"
+  },
+  "latestEdit": {
+    "total": "351",
+    "passed": "351",
+    "failed": "0",
+    "skipped": "0",
+    "duration": "16.4529133",
+    "start-time": "2026-12-25 22:54:36Z"
+  },
+  "tanker": {
+    "total": "14",
+    "passed": "14",
+    "failed": "0",
+    "skipped": "0",
+    "duration": "11.9864162",
+    "start-time": "2026-12-25 22:54:11Z"
+  }
+}

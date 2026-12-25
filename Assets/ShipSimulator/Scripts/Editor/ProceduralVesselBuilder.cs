@@ -96,7 +96,7 @@ namespace ShipSimulator.Editor
             Id = "volgoneft-1577",
             AssetName = "Volgoneft1577",
             MenuName = "VOLGONEFT\n1577",
-            VesselClass = "RIVER-SEA\nOIL TANKER",
+            VesselClass = "TWIN-SCREW\nOIL TANKER",
             Kind = DeckKind.Tanker,
             BilgeRadius = 0.9f,
             ForecastleFraction = 0.1f,
@@ -321,6 +321,7 @@ namespace ShipSimulator.Editor
         {
             // The authored 14352 and 342U models own their visual hierarchy; keep catalogue rebuilds
             // on that path so a rebuild cannot restore the old generated mesh.
+            if (design.Id == Volgoneft.Id) return VolgoneftIntegrator.UpdatePrefab();
             if (design.Id == Luch.Id) return Luch14352ModelIntegrator.UpdatePrefab();
             if (design.Id == Meteor.Id) return Meteor342UModelIntegrator.UpdatePrefab();
             TextAsset json = AssetDatabase.LoadAssetAtPath<TextAsset>(design.JsonPath);

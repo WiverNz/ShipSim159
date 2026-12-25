@@ -154,7 +154,7 @@ namespace ShipSimulator.Tests
                 bool volgoDon = id == ShipAudioBuilder.VolgoDonId;
                 Assert.That(profile.firingLow.clip != null, Is.EqualTo(volgoDon), id + ": firing clips only where the engine is known.");
                 Assert.That(profile.chainRun.clip != null && profile.hydraulicPump.clip != null, Is.EqualTo(volgoDon), id + ": machinery only where modelled.");
-                Assert.That(profile.wheelhouseHalfExtents.sqrMagnitude > 0f, Is.EqualTo(volgoDon), id + ": wheelhouse filter only with an interior.");
+                Assert.That(profile.wheelhouseHalfExtents.sqrMagnitude > 0f, Is.EqualTo(volgoDon || id == "volgoneft-1577"), id + ": wheelhouse filter only with an interior.");
             }
             var volgo = AssetDatabase.LoadAssetAtPath<VesselSoundProfile>(ShipAudioBuilder.ProfilePath(ShipAudioBuilder.VolgoDonId));
             var shots = new List<AudioClip>
@@ -197,8 +197,8 @@ namespace ShipSimulator.Tests
             {
                 var data = JsonUtility.FromJson<ShipSimulator.Physics.VesselData>(File.ReadAllText(Path.Combine(folder, file + ".json")));
                 Assert.That(ShipSimulator.Physics.VesselDataValidator.TryValidate(data, out string error), Is.True, error);
-                bool volgoDon = file == "VolgoDon507B";
-                Assert.That(data.engine.cylinders, Is.EqualTo(volgoDon ? 6 : 0), file);
+                bool volgoDon = file == "VolgoDon507B" || file == "Volgoneft1577";
+                Assert.That(data.engine.cylinders, Is.EqualTo(file == "Volgoneft1577" ? 8 : volgoDon ? 6 : 0), file);
                 Assert.That(data.engine.strokesPerCycle, Is.EqualTo(volgoDon ? 4 : 0), file);
                 Assert.That(data.engine.engineRpmPerShaftRpm, Is.EqualTo(volgoDon ? 1f : 0f), file);
                 Assert.That(data.engine.directReversingAirStart, Is.EqualTo(volgoDon), file);

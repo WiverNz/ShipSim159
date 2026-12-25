@@ -1,5 +1,17 @@
 # ShipSim159 Project Context
 
+## Volgoneft 1577, 2026-12-25
+
+The existing tanker uses the serial open-screw configuration and Blender model.
+See Assets/ShipSimulator/Documentation/Volgoneft1577_Sources.md and
+Art/Source/Volgoneft1577/README.md for sources, rebuild steps, trials and limitations.
+The loaded deep-water run, crash stop, provisional steady diameter and six draft marks
+meet the engineering targets. Unity 6000.6.0f1 isolated checkout passed 351 EditMode
+and 207 PlayMode cases, the River shakedown and the cross-scene save/load smoke test.
+An additional UI fixture covers the tanker portrait and machinery drawer.
+Remaining priorities include verified offsets and tank boundaries, free-surface and
+GM references, shaft maps, bridge instrument animation and GPU timing.
+
 ## Usability Part 6, 2026-10-30
 
 Closed grounded bow rendering verification. The earlier forecastle triangle-winding

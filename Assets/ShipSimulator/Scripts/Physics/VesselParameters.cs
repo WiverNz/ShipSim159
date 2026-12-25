@@ -27,6 +27,7 @@ namespace ShipSimulator.Physics
         public HydrostaticState Equilibrium { get; }
         public float BlockCoefficient { get; }
         public float Mass { get; }
+        public float FreeSurfaceMoment { get; }
         public float DisplacementVolume { get; }
         public float MidshipArea { get; }
         public float WettedSurface { get; }
@@ -79,6 +80,7 @@ namespace ShipSimulator.Physics
             CentreOfMassLocalM = mass.centerOfMassLocalM;
             if (loading != null)
             {
+                FreeSurfaceMoment = LoadingModel.FreeSurface(data, loading);
                 LoadingModel.MassProperties(data, loading, out Vector3 centre, out Vector3 inertia);
                 CentreOfMassLocalM = centre;
                 CentreOfGravityX = centre.z;

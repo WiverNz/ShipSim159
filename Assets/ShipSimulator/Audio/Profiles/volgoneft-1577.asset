@@ -33,11 +33,11 @@ MonoBehaviour:
     minDistance: 18
     spread: 40
   startingAirBrake:
-    clip: {fileID: 0}
-    volume: 1
-    minDistance: 10
+    clip: {fileID: 8300000, guid: 3816757d908fc754088f1b029f527247, type: 3}
+    volume: 0.5
+    minDistance: 8
     spread: 30
-  startingAir: {fileID: 0}
+  startingAir: {fileID: 8300000, guid: 06479603e344daa40aa384d2e22532ea, type: 3}
   firingLowHz: 5
   firingHighHz: 15
   firingClipCylinders: 6
@@ -49,10 +49,10 @@ MonoBehaviour:
     minDistance: 14
     spread: 90
   bladeRate:
-    clip: {fileID: 0}
-    volume: 1
+    clip: {fileID: 8300000, guid: 8c67af585c7c8db478b31c2db7618257, type: 3}
+    volume: 0.35
     minDistance: 10
-    spread: 30
+    spread: 60
   bladeClipHz: 20
   bladeClipBlades: 4
   hullFlow:
@@ -87,10 +87,10 @@ MonoBehaviour:
     minDistance: 10
     spread: 30
   electricMotor:
-    clip: {fileID: 0}
-    volume: 1
-    minDistance: 10
-    spread: 30
+    clip: {fileID: 8300000, guid: 3e7167319383ee547ae2e6f1f5dd5f95, type: 3}
+    volume: 0.6
+    minDistance: 8
+    spread: 40
   coverRolling:
     clip: {fileID: 0}
     volume: 1
@@ -98,31 +98,34 @@ MonoBehaviour:
     spread: 30
   hydraulicStart: {fileID: 0}
   hydraulicStop: {fileID: 0}
-  electricMotorStart: {fileID: 0}
-  electricMotorStop: {fileID: 0}
+  electricMotorStart: {fileID: 8300000, guid: 2752cb9a8c45c6b48a88e7dc6489ae29, type: 3}
+  electricMotorStop: {fileID: 8300000, guid: ad43f53ce3b4ef64ab666301492b9e41, type: 3}
   heavyImpact: []
   metalClunk: []
   chainHeave:
-    clip: {fileID: 0}
-    volume: 1
+    clip: {fileID: 8300000, guid: 852c4377b75f67a43b439ec5306f651c, type: 3}
+    volume: 0.8
     minDistance: 10
-    spread: 30
+    spread: 40
   chainRun:
-    clip: {fileID: 0}
-    volume: 1
-    minDistance: 10
-    spread: 30
+    clip: {fileID: 8300000, guid: f79daa38e99666342a81f2c16c0745e4, type: 3}
+    volume: 0.8
+    minDistance: 12
+    spread: 40
   lineStrain:
-    clip: {fileID: 0}
-    volume: 1
-    minDistance: 10
+    clip: {fileID: 8300000, guid: c5c9a679752c2724f81b0ef20c9ebdec, type: 3}
+    volume: 0.6
+    minDistance: 6
     spread: 30
-  lineCreak: []
-  lineParted: {fileID: 0}
-  chainParted: {fileID: 0}
+  lineCreak:
+  - {fileID: 8300000, guid: 47622d696233c714e8b577fa72b89f86, type: 3}
+  - {fileID: 8300000, guid: e8bc89832188a2d4591021118235fe62, type: 3}
+  - {fileID: 8300000, guid: b912e8fad5e879a48bfcfe332155e03c, type: 3}
+  lineParted: {fileID: 8300000, guid: 4f8fc80d370309748909c94dbd3b5004, type: 3}
+  chainParted: {fileID: 8300000, guid: 7e8caf4b57ed39f4cb0187af5da7f5f0, type: 3}
   recordedLinksPerSecond: 1.05
   linkPitchDiameters: 4
-  wheelhouseCentre: {x: 0, y: 0, z: 0}
-  wheelhouseHalfExtents: {x: 0, y: 0, z: 0}
+  wheelhouseCentre: {x: 0, y: 10.3, z: -51}
+  wheelhouseHalfExtents: {x: 5.3, y: 1.3, z: 3}
   eventVolume: 0.9
   poolSize: 8

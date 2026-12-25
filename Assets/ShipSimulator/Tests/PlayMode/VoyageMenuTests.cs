@@ -37,6 +37,8 @@ namespace ShipSimulator.Tests
             originalQuality = QualitySettings.GetQualityLevel();
             originalVSync = QualitySettings.vSyncCount;
             originalVesselId = VesselSelection.SelectedId;
+            if (TestContext.CurrentContext.Test.MethodName == nameof(Volgoneft_UsesExistingCatalogueSlotAndDisplaysTankControls))
+                VesselSelection.SelectedId = "volgoneft-1577";
             yield return SceneManager.LoadSceneAsync("GorodetsTrainingScene", LoadSceneMode.Additive);
             voyageScene = SceneManager.GetSceneByName("GorodetsTrainingScene");
             SceneManager.SetActiveScene(voyageScene);
@@ -272,11 +274,40 @@ namespace ShipSimulator.Tests
             return null;
         }
 
-        private IEnumerator Capture(string name)
+        [UnityTest]
+        public IEnumerator Volgoneft_UsesExistingCatalogueSlotAndDisplaysTankControls()
+        {
+            menu.ShowVoyages();
+            yield return Capture("volgoneft-menu.png");
+            menu.StartVoyage("GorodetsTrainingScene");
+            yield return null;
+            yield return null;
+            var ship = Object.FindAnyObjectByType<ShipPhysicsController>();
+            Assert.That(ship.Tanker, Is.Not.Null);
+            var hud = Object.FindAnyObjectByType<ShipTelemetryUI>();
+            Assert.That(hud.GetComponent<CanvasGroup>().alpha, Is.Positive);
+            var layout = hud.GetComponent<HudLayout>();
+            layout.Select(1);
+            layout.RefreshLayout();
+            yield return null;
+            Assert.That(menu.CaptureSave().loading.massKg.Length, Is.EqualTo(24));
+            yield return Capture("volgoneft-controls.png", hud.GetComponent<Canvas>());
+            var panel = System.Array.Find(hud.GetComponentsInChildren<HudPanelFlow>(), p => p.name == "MachineryBlock");
+            var buttons = panel.GetComponentsInChildren<HudButton>();
+            Assert.That(buttons.Length, Is.EqualTo(12));
+            var bounds = ((RectTransform)panel.transform).rect;
+            foreach (var button in buttons)
+            {
+                var rect = RectTransformUtility.CalculateRelativeRectTransformBounds(panel.transform, button.transform);
+                Assert.That(rect.center.y, Is.InRange(bounds.yMin, bounds.yMax), button.name);
+            }
+        }
+
+        private IEnumerator Capture(string name, Canvas source = null)
         {
             string directory = Path.GetFullPath(Path.Combine(Application.dataPath, "../Logs/MenuScreenshots"));
             Directory.CreateDirectory(directory);
-            Canvas canvas = menu.GetComponentInChildren<Canvas>();
+            Canvas canvas = source != null ? source : menu.GetComponentInChildren<Canvas>();
             var cameraObject = new GameObject("Menu capture camera");
             var camera = cameraObject.AddComponent<Camera>();
             camera.transform.position = new Vector3(0, 0, -10000);

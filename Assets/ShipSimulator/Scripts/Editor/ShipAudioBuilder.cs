@@ -202,6 +202,7 @@ namespace ShipSimulator.Editor
                 VesselSoundProfile profile = Profile(entry.id);
                 Shared(profile);
                 if (entry.id == VolgoDonId) VolgoDon(profile);
+                if (entry.id == "volgoneft-1577") Tanker(profile);
                 // The real 14352 is driven by a waterjet (Luch14352_Sources.md); the wash clip carries the recorded
                 // ferry's propeller and engine tones, so it would sound like the propeller the model only stands in for.
                 if (entry.id == LuchId || entry.id == "serpukhov-r96" || entry.id == "serpukhov-mn52") profile.propellerWash.clip = null;
@@ -270,6 +271,27 @@ namespace ShipSimulator.Editor
             profile.lineParted = Clip("Mooring/Shot_LineParted");
             profile.wheelhouseCentre = new Vector3(0f, 9.6f, -43.5f);
             profile.wheelhouseHalfExtents = new Vector3(6f, 1.6f, 3.2f);
+        }
+
+        internal static void Tanker(VesselSoundProfile profile)
+        {
+            Layer(profile.startingAirBrake, "Engines/Loop_StartingAirBrake", .5f, 8, 30);
+            profile.startingAir = Clip("Engines/Shot_StartingAir");
+            Layer(profile.bladeRate, "Propulsion/Loop_BladeRate_4Blade_20Hz", .35f, 10, 60);
+            profile.bladeClipHz = 20;
+            profile.bladeClipBlades = 4;
+            Layer(profile.electricMotor, "Machinery/Loop_ElectricMotor", .6f, 8, 40);
+            profile.electricMotorStart = Clip("Machinery/Shot_ElectricMotorStart");
+            profile.electricMotorStop = Clip("Machinery/Shot_ElectricMotorStop");
+            Layer(profile.chainHeave, "Anchor/Loop_ChainOverGypsy", .8f, 10, 40);
+            Layer(profile.chainRun, "Anchor/Loop_ChainRunning", .8f, 12, 40);
+            profile.chainParted = Clip("Anchor/Shot_ChainParted");
+            Layer(profile.lineStrain, "Mooring/Loop_LineStrain", .6f, 6, 30);
+            profile.lineCreak = Enumerable.Range(1, 3).Select(i => Clip("Mooring/Shot_LineCreak" + i)).ToArray();
+            profile.lineParted = Clip("Mooring/Shot_LineParted");
+            profile.wheelhouseCentre = new Vector3(0, 10.3f, -51);
+            profile.wheelhouseHalfExtents = new Vector3(5.3f, 1.3f, 3);
+            EditorUtility.SetDirty(profile);
         }
 
         private static void Layer(VesselSoundProfile.Layer layer, string clip, float volume, float minDistance, float spread)

@@ -35,6 +35,7 @@ namespace ShipSimulator.UI
         private Text vesselNameLabel;
         private Text vesselLengthLabel;
         private Text vesselClassLabel;
+        private RawImage vesselPortrait;
         private string projectName = "507B";
         private GameObject overlay;
         private RectTransform pageRoot;
@@ -451,6 +452,13 @@ namespace ShipSimulator.UI
         {
             VesselCatalogue.Entry vessel = SelectedVessel();
             VesselData data = vessel?.LoadData();
+            if (vesselPortrait != null)
+            {
+                vesselPortrait.texture = vessel == null ? null : Resources.Load<Texture2D>(vessel.id);
+                vesselPortrait.gameObject.SetActive(vesselPortrait.texture != null);
+                vesselNameLabel.rectTransform.anchoredPosition = vesselPortrait.texture != null ?
+                    new Vector2(64, -373) : new Vector2(442, -487);
+            }
             if (vesselNameLabel != null) LocalizedLabel.Bind(vesselNameLabel, () => Localization.Source(vessel != null ? vessel.menuName : "VOLGO-DON\n507B"));
             if (vesselClassLabel != null) LocalizedLabel.Bind(vesselClassLabel, () => Localization.Source(vessel != null ? vessel.vesselClass : "RIVER CLASS\nCARGO VESSEL"));
             if (vesselLengthLabel != null)
@@ -639,6 +647,9 @@ namespace ShipSimulator.UI
             Label(layout, "Take the helm. Read the river.", 25, Muted, 65, 313, 680, 45);
             Label(layout, "N", 22, Brass, 382, 354, 30, 34);
             vesselNameLabel = Label(layout, "VOLGO-DON\n507B", 18, Brass, 442, 487, 210,  60);
+            vesselPortrait = Rect(layout, "Vessel portrait", 71, 405, 672, 336).gameObject.AddComponent<RawImage>();
+            vesselPortrait.raycastTarget = false;
+            vesselPortrait.gameObject.SetActive(false);
             Box(layout, "Vessel rule", 64, 749, 685, 1, Muted * new Color(1, 1, 1, 0.4f));
             vesselLengthLabel = Label(layout, "138.3 m\nLENGTH OVERALL", 19, White, 64, 771, 210, 65);
             vesselClassLabel = Label(layout, "RIVER CLASS\nCARGO VESSEL", 19, White, 318, 771, 210, 65);

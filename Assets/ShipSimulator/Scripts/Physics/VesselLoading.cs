@@ -13,6 +13,11 @@ namespace ShipSimulator.Physics
         public float maximumTransferSpeedMps;
         public bool estimated;
         public LoadCompartment[] compartments;
+        public bool liquidTransfer;
+        public float fuelKgPerKwh;
+        public float cargoPumpM3H;
+        public float strippingPumpM3H;
+        public float ballastPumpM3H;
     }
 
     [Serializable]
@@ -21,6 +26,12 @@ namespace ShipSimulator.Physics
         public string id;
         public string kind;
         public float capacityKg;
+        public float volumeM3;
+        public float densityKgM3;
+        public float ballastedKg;
+
+        public Vector3 Centre(float kg) => densityKgM3 <= 0 ? centreLocalM :
+            centreLocalM - Vector3.up * (.5f * sizeM.y * (1 - kg / capacityKg));
         public float initialKg;
         public float transferKgPerSecond;
         public Vector3 centreLocalM;
@@ -99,10 +110,20 @@ namespace ShipSimulator.Physics
         }
 
         // Withdraw first, then admit only what the shared displacement budget permits.
-        public static bool Step(VesselData data, LoadingState state, float dt, bool cargoAccessible)
+        public static bool Step(VesselData data, LoadingState state, float dt, bool cargoAccessible, float cargoRate = 1)
         {
             if (float.IsNaN(dt) || float.IsInfinity(dt) || dt <= 0) return false;
             bool changed = false;
+            float cargo = 0, ballast = 0;
+            if (data.loading.liquidTransfer)
+            {
+                for (int i = 0; i < state.commands.Length; i++)
+                {
+                    float demand = Mathf.Abs(state.commands[i]);
+                    if (data.loading.compartments[i].kind == "cargo") cargo += demand;
+                    else if (data.loading.compartments[i].kind == "ballast") ballast += demand;
+                }
+            }
             for (int pass = 0; pass < 2; pass++)
             for (int i = 0; i < state.massKg.Length; i++)
             {
@@ -110,6 +131,11 @@ namespace ShipSimulator.Physics
                 float command = state.commands[i];
                 if ((command < 0) != (pass == 0) || command == 0 || (c.kind == "cargo" && !cargoAccessible)) continue;
                 float delta = command * c.transferKgPerSecond * dt;
+                if (data.loading.liquidTransfer)
+                {
+                    if (c.kind == "cargo") delta *= cargoRate / Mathf.Max(1, cargo);
+                    if (c.kind == "ballast") delta /= Mathf.Max(1, ballast);
+                }
                 if (delta > 0) delta = Mathf.Min(delta, Mathf.Max(0, Budget(data) - Payload(state)));
                 float next = Mathf.Clamp(state.massKg[i] + delta, 0, c.capacityKg);
                 changed |= next != state.massKg[i];
@@ -123,7 +149,7 @@ namespace ShipSimulator.Physics
             float light = data.massProperties.lightshipMassKg;
             centre = light * data.loading.lightshipCentreLocalM;
             for (int i = 0; i < state.massKg.Length; i++)
-                centre += state.massKg[i] * data.loading.compartments[i].centreLocalM;
+                centre += state.massKg[i] * data.loading.compartments[i].Centre(state.massKg[i]);
             centre /= light + Payload(state);
             VesselMassProperties m = data.massProperties;
             inertia = light * new Vector3(m.pitchGyrationRadiusM * m.pitchGyrationRadiusM,
@@ -133,10 +159,46 @@ namespace ShipSimulator.Physics
             {
                 LoadCompartment c = data.loading.compartments[i];
                 Vector3 s = c.sizeM;
+                if (c.densityKgM3 > 0) s.y *= state.massKg[i] / c.capacityKg;
                 inertia += state.massKg[i] / 12 * new Vector3(s.y * s.y + s.z * s.z,
                     s.x * s.x + s.z * s.z, s.x * s.x + s.y * s.y);
-                inertia += Parallel(state.massKg[i], c.centreLocalM - centre);
+                inertia += Parallel(state.massKg[i], c.Centre(state.massKg[i]) - centre);
             }
+        }
+
+        // Small-angle transverse free-surface moment for rectangular slack tanks (kg m).
+        public static float FreeSurface(VesselData data, LoadingState state)
+        {
+            float moment = 0;
+            for (int i = 0; i < state.massKg.Length; i++)
+            {
+                var c = data.loading.compartments[i];
+                float fill = state.massKg[i] / c.capacityKg;
+                if (c.densityKgM3 > 0 && fill > 0 && fill < 1)
+                    moment += c.densityKgM3 * c.sizeM.z * Mathf.Pow(c.sizeM.x, 3) / 12;
+            }
+            return moment;
+        }
+
+        public static float Transfer(VesselData data, LoadingState state, int from, int to, float kg)
+        {
+            Validate(data, state);
+            if (!(kg > 0) || from == to || from < 0 || to < 0 ||
+                from >= state.massKg.Length || to >= state.massKg.Length) return 0;
+            var a = data.loading.compartments[from];
+            var b = data.loading.compartments[to];
+            if (a.kind != b.kind || a.densityKgM3 != b.densityKgM3) return 0;
+            float moved = Mathf.Min(kg, Mathf.Min(state.massKg[from], b.capacityKg - state.massKg[to]));
+            if (moved <= 0) return 0;
+            // Round on the larger tank, whose floating-point spacing is coarser.
+            if (state.massKg[from] > state.massKg[to] + 2 * moved)
+                moved = state.massKg[from] - (state.massKg[from] - moved);
+            else
+                moved = (state.massKg[to] + moved) - state.massKg[to];
+            moved = Mathf.Min(moved, Mathf.Min(state.massKg[from], b.capacityKg - state.massKg[to]));
+            state.massKg[from] -= moved;
+            state.massKg[to] += moved;
+            return moved;
         }
 
         private static Vector3 Parallel(float mass, Vector3 d) => mass *

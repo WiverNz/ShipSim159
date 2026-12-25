@@ -135,7 +135,7 @@ All five vessels: their diesels (generic engine-room and exhaust texture that fo
 and fuel, not synchronized with their firing), propeller wash with thrust (not on the Luch, whose
 real craft has a waterjet), water along the hull with speed through the water, the bow wave and
 lapping, and wind relative to the vessel. On foils or a cushion the hull water fades as the hull
-leaves the water. The Volgo-Balt, Volgoneft, Meteor and Luch have no firing rhythm, no starting air
+leaves the water. The Volgo-Balt, Meteor and Luch have no firing rhythm, no starting air
 and no blade beat: their engines' cylinders, gearing and propeller blades are not established in
 their data, and sound that pretends to know them would be wrong. They have no hatch, anchor or
 mooring sounds because those systems are not modelled for them. Their navigator views have no
@@ -182,7 +182,7 @@ see `Art/Source/VolgoDon507B/PART12_REVIEW.md`.
 |---|---:|---:|---|---|
 | Volgo-Don 507B | 138.3 m | 5000 t | 2 x 662 kW, bow thruster | Longest and heaviest; the bow thruster helps at low speed |
 | Volgo-Balt 2-95A/R | 113.9 m | 3474 t | 2 x 515 kW | Shortest and deepest (3.86 m draft): the tightest turn in deep water, but the least water under the keel and by far the widest turn in the Gorodets reach |
-| Volgoneft 1577 | 132.6 m | 4803 t | 2 x 736 kW | Tanker with the most power and the highest simulated speed (10.7 kn); no bow thruster |
+| Volgoneft 1577 | 132.6 m | 5011 t | 2 x 736 kW | Serial open screws, 70 kW bow thruster, 4800 t nominal cargo, 4875 t trial load |
 | Meteor 342U | 34.6 m | 114 passengers | 2 x 736 kW | Hydrofoil: rises onto its foils above about 30 km/h and runs at 65 km/h; steer early, it covers ground three times faster than a cargo ship |
 | Luch 14352 | 23.7 m | 57 passengers | 1 x 382 kW | Air cushion between two skegs: lifts partly out of the water above about 11 km/h, draft drops from 0.66 m to 0.45 m, service speed 40 km/h |
 
@@ -430,3 +430,28 @@ Quays and laid-up craft remain solid obstacles. A lightly grounded ship may be
 backed away, but deep grounding can still prevent movement. R remains the existing
 startup-pose reset, not a validated safe-position recovery action.
 See [Part 5 verification and limitations](UsabilityPart5Review.md).
+
+## Volgoneft 1577
+
+Choose River familiarisation or Gorodets. The 40 m zaton limit excludes this tanker.
+Use Q/Z for port, E/X for starboard and W/S together. Space stops the engine orders.
+J/K/L adjust, centre or reverse the bow unit. Use the existing anchor and mooring controls.
+The bridge mesh shows static instrument faces. Use live HUD readouts for both shafts,
+rudder angle, heading, speed, depth and radar.
+
+Open the equipment drawer and scroll for loading, machinery and ground tackle.
+Use LIGHT, BALLAST or LOADED while stopped for an immediate preset. LIGHT has empty fuel
+tanks. Select Fuel and FILL before getting underway. For normal pumping stop both engines
+and stay at or below 0.5 m/s. SELECT COMPARTMENT cycles the tanks, including port then
+starboard for each numbered pair. FILL and EMPTY set persistent shore transfer orders.
+STOP ALL clears orders. Press FROM/TO at the source, select the receiving compartment
+and press FROM/TO again for a closed transfer of the same liquid.
+
+PUMPS cycles two cargo pumps, stripping, off and one cargo pump. Ballast uses its own
+250 m³/h pump automatically. DG cycles online main generators. EMERG enables the
+50 kW backup after the last main set is stopped. Watch available power when using
+the thruster and pumps together. DECK toggles work lights. HORN and H play the same 1.2 s signal.
+Existing navigation lights follow the time of day. Engine and water layers share the
+sound library, with starting air, four-blade wash, chain and line sounds enabled.
+
+The [reference and trials](Volgoneft1577_Sources.md) explain presets and limitations.

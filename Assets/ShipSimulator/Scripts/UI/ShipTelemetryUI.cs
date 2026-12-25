@@ -197,9 +197,20 @@ namespace ShipSimulator.UI
             if (loadingText != null && ship.HasLoading)
             {
                 var c = ship.Data.loading.compartments[selectedLoadCompartment];
-                loadingText.text = string.Format(Localization.Culture, "{0}\n{1:F1} / {2:F0} t", Localization.Source(c.id).ToUpper(Localization.Culture), ship.CompartmentMassKg(selectedLoadCompartment) / 1000, c.capacityKg / 1000) +
+                float kg = ship.CompartmentMassKg(selectedLoadCompartment);
+                string id = Localization.Source(c.id).ToUpper(Localization.Culture);
+                if (ship.Tanker) id += $"   {kg / c.densityKgM3:F1} m³   {kg / c.capacityKg:P0}";
+                loadingText.text = string.Format(Localization.Culture, "{0}\n{1:F1} / {2:F0} t", id, kg / 1000, c.capacityKg / 1000) +
                     Localization.Get("text.total.0.f0.t.draft.1.f2.m.trim.2.0.00.0.00.m.3.ddb53b5d", ship.CurrentMassKg / 1000, ship.EstimatedDraftM, ship.EstimatedTrimM, Localization.Source(ship.LoadingStatus)) +
                     (ship.HydrostaticRange == HydrostaticRange.Supported ? "" : Localization.Get("text.outside.tables.00bd8182"));
+            }
+            if (machineryText != null && ship.Tanker)
+            {
+                var aux = ship.Tanker;
+                string alarm = ship.FuelKg < 1000 ? "LOW FUEL" : aux.AvailableKw == 0 ? "BLACKOUT" : ship.LoadingStatus;
+                string pumps = aux.Pumps == 3 ? "STRIP" : $"{aux.Pumps} x 450";
+                machineryText.text = $"DG {aux.Generators}  EM {(aux.Emergency ? "ON" : "OFF")}  {aux.AvailableKw} kW   {ship.FuelKg / 1000:F2} t\n" +
+                    $"{pumps}   DECK {(aux.Lighting ? "ON" : "OFF")}   {alarm}";
             }
             if (machineryText != null && ship.Mechanisms != null)
             {
@@ -250,7 +261,7 @@ namespace ShipSimulator.UI
             cameraText.text = followCamera == null
                 ? Localization.Get("text.camera.582ff0d0")
                 : FormatCameraStatus(
-                    followCamera.ViewName,
+                    ship.Tanker && followCamera.ViewIndex == 8 ? "NAVIGATOR / STATIC DIALS" : followCamera.ViewName,
                     followCamera.ViewIndex,
                     followCamera.ViewCount);
             headingTapeText.text = BuildHeadingTape(heading);
@@ -336,7 +347,8 @@ namespace ShipSimulator.UI
             BuildGroundTackleControls();
             BuildLoadingControls();
             HudPanelFlow.Configure(loadingText, 1, 3);
-            HudPanelFlow.Configure(machineryText, 2, 2);
+            if (ship.Tanker) HudPanelFlow.Configure(machineryText, 3, 3, 3, 3);
+            else HudPanelFlow.Configure(machineryText, 2, 2);
             HudPanelFlow.Configure(tackleText, 4, 3, 4);
 
             warningPanel = Panel("Warnings",
@@ -483,6 +495,29 @@ namespace ShipSimulator.UI
         private void BuildMachineryControls()
         {
             machineryText = null;
+            if (ship.Tanker)
+            {
+                var aux = ship.Tanker;
+                var panel = AnchoredPanel("MachineryBlock", Vector2.zero, Vector2.zero, Vector2.zero,
+                    new Vector2(20, 326), new Vector2(330, 204));
+                machineryText = Label(panel, "TANKER", 13, TextAnchor.UpperCenter,
+                    new Vector2(4, 154), new Vector2(-4, -5));
+                void Key(string text, int col, int row, Action action) =>
+                    Button(panel, text, new Vector2((col - 1) * 106, 41 - row * 39), new Vector2(96, 34), action);
+                Key("LIGHT", 0, 0, () => ship.SetTankPreset(0));
+                Key("BALLAST", 1, 0, () => ship.SetTankPreset(1));
+                Key("LOADED", 2, 0, () => ship.SetTankPreset(2));
+                Key("DG", 0, 1, aux.CycleGenerators);
+                Key("EMERG", 1, 1, aux.ToggleEmergency);
+                Key("PUMPS", 2, 1, aux.CyclePumps);
+                Key("FROM/TO", 0, 2, () => ship.TransferTo(selectedLoadCompartment));
+                Key("DECK", 1, 2, aux.ToggleLights);
+                Key("HORN", 2, 2, PlayHorn);
+                Key("BOW P", 0, 3, () => ship.SetBowThrusterCommand(-1));
+                Key("BOW 0", 1, 3, () => ship.SetBowThrusterCommand(0));
+                Key("BOW S", 2, 3, () => ship.SetBowThrusterCommand(1));
+                return;
+            }
             if (ship.Mechanisms == null || !ship.Mechanisms.IsConfigured) return;
             RectTransform block = AnchoredPanel("MachineryBlock", Vector2.zero, Vector2.zero, Vector2.zero,
                 new Vector2(20, 326), new Vector2(330, 174));

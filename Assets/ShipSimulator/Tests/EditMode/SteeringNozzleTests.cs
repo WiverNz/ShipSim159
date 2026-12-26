@@ -51,7 +51,7 @@ namespace ShipSimulator.Tests
         [Test]
         public void OptionalNozzle_DisabledMatchesAbsentOnLegacyVessel()
         {
-            VesselData data = VesselFixtures.Load(VesselFixtures.VolgoBaltFile);
+            VesselData data = VesselFixtures.Load(VesselFixtures.VolgoneftFile);
             ManoeuvringOutput absent = Forces(data);
             data.steeringNozzle = new VesselSteeringNozzle { enabled = false };
             ManoeuvringOutput disabled = Forces(data);

@@ -1871,6 +1871,70 @@
     {
       "key": "map.legendText",
       "value": "Turquesa: seguro; amarillo: bajo\nRojo: peligro; violeta: obstáculo\nAzul: predicción; gris: estela\nAnillos: ½ / radio total; amarillo: destino"
+    },
+    {
+      "key": "volgobalt.light",
+      "value": "VACÍO"
+    },
+    {
+      "key": "volgobalt.ballast",
+      "value": "LASTRE"
+    },
+    {
+      "key": "volgobalt.sea",
+      "value": "MAR"
+    },
+    {
+      "key": "volgobalt.river",
+      "value": "RÍO"
+    },
+    {
+      "key": "volgobalt.motion",
+      "value": "Tapas móviles por debajo de 0,25 m/s"
+    },
+    {
+      "key": "volgobalt.pumps",
+      "value": "Bombas de lastre 2 × 100 m³/h"
+    },
+    {
+      "key": "volgobalt.covers",
+      "value": "B{0}"
+    },
+    {
+      "key": "volgobalt.status",
+      "value": "REVISAR TAPA Y LÍMITE"
+    },
+    {
+      "key": "volgobalt.hold",
+      "value": "Bodega {0}"
+    },
+    {
+      "key": "volgobalt.fore",
+      "value": "Pique de proa"
+    },
+    {
+      "key": "volgobalt.aft",
+      "value": "Pique de popa"
+    },
+    {
+      "key": "volgobalt.fuel",
+      "value": "Combustible"
+    },
+    {
+      "key": "volgobalt.stores",
+      "value": "Provisiones"
+    },
+    {
+      "key": "volgobalt.bottom",
+      "value": "Doble fondo {0}"
+    },
+    {
+      "key": "volgobalt.side",
+      "value": "Tanque lateral {0}"
+    },
+    {
+      "key": "volgobalt.preset",
+      "value": "DETÉNGASE PARA CAMBIAR LA CARGA"
     }
   ]
 }

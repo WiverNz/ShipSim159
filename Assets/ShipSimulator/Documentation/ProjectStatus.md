@@ -109,8 +109,8 @@ improved hull/deck, working equipment and fitted contact sections.*
 
 | Fleet | Fleet |
 |---|---|
-| ![Volgo-Balt 2-95A/R underway](../../../docs/screenshots/status-20261027-volgobalt-295ar.jpg) | ![Volgoneft 1577 underway](../../../Art/Source/Volgoneft1577/Previews/volgoneft-1577-0-chase.png) |
-| Volgo-Balt: procedural dry-cargo model | Volgoneft 1577 with independent shafts and liquid loading |
+| ![Volgo-Balt 2-95A/R underway](../../../Art/Source/VolgoBalt295AR/Previews/volgobalt-295ar-0-chase.png) | ![Volgoneft 1577 underway](../../../Art/Source/Volgoneft1577/Previews/volgoneft-1577-0-chase.png) |
+| Volgo-Balt with four working holds and twin steering nozzles | Volgoneft 1577 with independent shafts and liquid loading |
 | ![Authored Meteor 342U hydrofoil underway](../../../docs/screenshots/status-20261027-meteor-342u.jpg) | ![Authored Luch 14352 air-cushion craft underway](../../../docs/screenshots/status-20261027-luch-14352.jpg) |
 | Meteor: authored Blender model with foils and three LODs | Luch: authored Blender model with skegs and three LODs |
 | ![Serpukhov R-96 tug underway](../../../docs/screenshots/status-20261027-serpukhov-r96.jpg) | ![Serpukhov pushing the separate MN-52 barge](../../../docs/screenshots/status-20261027-serpukhov-mn52.jpg) |
@@ -130,7 +130,7 @@ improved hull/deck, working equipment and fitted contact sections.*
 | Selection | Current model and behavior | References |
 |---|---|---|
 | Volgo-Don 507B | Improved editable model and three LODs; section-based hydrostatics and fitted convex contact sections; two engines and bow thruster; loading, machinery and ground tackle | [Vessel sources](VolgoDon507B_Sources.md), [integrated review](../../../Art/Source/VolgoDon507B/PART17_REVIEW.md) |
-| Volgo-Balt 2-95A/R | Generated from vessel dimensions by `ProceduralVesselBuilder`; estimated superstructure/livery; two-engine dry-cargo vessel | [Sources](VolgoBalt295AR_Sources.md) |
+| Volgo-Balt 2-95A/R | Blender FBX, paired covers, dry cargo and ballast, two steering nozzles and a centre rudder | [Sources](VolgoBalt295AR_Sources.md) |
 | Volgoneft 1577 | Blender tanker, section hydrostatics, 12 cargo tanks, ballast, 8NVD48A pair, bow thruster and ground tackle | [Sources](Volgoneft1577_Sources.md) |
 | Meteor 342U | Authored Blender model, materials, interior eye and three LODs; speed-dependent foil support surrogate | [Model](../../../Art/Source/Meteor342U/README.md), [physics sources](Meteor342U_Sources.md) |
 | Luch 14352 | Authored Blender model, materials, interior eye and three LODs; speed-dependent cushion support and waterjet surrogate | [Model](../../../Art/Source/Luch14352/README.md), [physics sources](Luch14352_Sources.md) |
@@ -249,7 +249,7 @@ included in the repository for GitHub readers. Reproduction commands are in
   volume/partial-load CG assumptions, no free-surface/slosh/flooding or structural
   model; estimated machinery timings, soil and rope properties. Detailed limitations
   remain in the [integrated model review](../../../Art/Source/VolgoDon507B/PART17_REVIEW.md).
-- **Models and visibility:** Volgo-Balt retains a procedural approximation. Volgoneft uses estimated offsets.
+- **Models and visibility:** Volgo-Balt and Volgoneft use reconstructed offsets. Volgo-Balt braking and turn times remain provisional.
   Other models have documented inferred fittings/paint/hidden geometry. The push-unit
   navigator's forward view is obstructed by the barge cabin; exterior views frame the
   combination. No general deck walking or player-facing barge detach controls.

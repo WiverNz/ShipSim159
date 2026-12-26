@@ -181,7 +181,7 @@ see `Art/Source/VolgoDon507B/PART12_REVIEW.md`.
 | Vessel | Length | Deadweight | Engines | Handling notes |
 |---|---:|---:|---|---|
 | Volgo-Don 507B | 138.3 m | 5000 t | 2 x 662 kW, bow thruster | Longest and heaviest; the bow thruster helps at low speed |
-| Volgo-Balt 2-95A/R | 113.9 m | 3474 t | 2 x 515 kW | Shortest and deepest (3.86 m draft): the tightest turn in deep water, but the least water under the keel and by far the widest turn in the Gorodets reach |
+| Volgo-Balt 2-95A/R | 113.9 m | 3508 / 3060 t | 2 x 515 kW | Sea 3.85 m, river 3.60 m. The helm turns both nozzles and the centre rudder together |
 | Volgoneft 1577 | 132.6 m | 5011 t | 2 x 736 kW | Serial open screws, 70 kW bow thruster, 4800 t nominal cargo, 4875 t trial load |
 | Meteor 342U | 34.6 m | 114 passengers | 2 x 736 kW | Hydrofoil: rises onto its foils above about 30 km/h and runs at 65 km/h; steer early, it covers ground three times faster than a cargo ship |
 | Luch 14352 | 23.7 m | 57 passengers | 1 x 382 kW | Air cushion between two skegs: lifts partly out of the water above about 11 km/h, draft drops from 0.66 m to 0.45 m, service speed 40 km/h |
@@ -191,13 +191,31 @@ hulls through the water and feel sluggish; through the takeoff range drag peaks,
 the foils or the cushion take the weight. Once supported they draw much less water, so shoals that
 stop a cargo ship can be crossed, and they answer the helm quickly.
 
-All five use the same controls. Generated vessels have exterior camera positions fitted to their
-model bounds; generated navigator views sit just outside the front glazing, since the models
-have no cabin interior. This eye follows the hull without positional lag. Luch has one engine: either
+The ships share the main controls. Volgo-Balt and Volgoneft provide interior navigator views.
+Use the HUD for instrumentation. The physical dials in these two cabins are static. This eye follows the hull without positional lag. Luch has one engine: either
 Q/Z or E/X operates the same telegraph. The speed readout shows the nominal foil/cushion transition,
 and draft/under-keel clearance follows the physical hull and appendages. Radar prediction shortens
 its horizon at high speed to keep the straight-ahead path within 300 m.
 Particulars are published values; manoeuvring coefficients and generated models are estimates.
+
+### Volgo-Balt cargo operations
+
+Use the loading drawer. Stop both engines and bring the ship below 0.25 m/s. Select **SEA**
+for 4,760 t in seawater or **RIVER** for 4,312 t in fresh water. **LIGHT** and **BALLAST**
+use sea density. Presets replace the current load, shut covers and cancel outstanding orders.
+The displayed deadweight percentage uses the sea rating for comparison across presets.
+
+**H1** through **H4** toggle the corresponding cover, numbered from the bow. Each pair
+(1/2 or 3/4) exposes one hold at a time. Wait for 100% before transferring cargo.
+The inner cover moves under its raised neighbour. The pair slides back to expose the outer
+hold. Allow 45 s for the first traverse and another 45 s for the second.
+
+Use **SELECT COMPARTMENT** to cycle through holds, double bottom, side tanks, peaks, fuel
+and stores. P and S mean port and starboard. **FILL** and **EMPTY** leave orders active,
+including while a hatch is moving. **STOP ALL** clears them. Multiple ballast commands
+share the 200 m³/h pump rate. Keep loads balanced and monitor draft, trim and heel.
+The current load, water choice, cover position, destination and transfer commands travel
+with a voyage save. Older saves without a compartment record use the summer load.
 
 ## Menu, Settings and Saved Voyages
 

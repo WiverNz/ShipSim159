@@ -1,5 +1,17 @@
 # ShipSim159 Project Context
 
+## Volgo-Balt 2-95A/R, 2026-12-26
+
+The existing volgobalt-295ar slot uses Art/Source/VolgoBalt295AR/VolgoBalt295AR.blend
+and the BlenderVesselImport pipeline. See the adjacent README and
+Assets/ShipSimulator/Documentation/VolgoBalt295AR_Sources.md for rebuild, evidence,
+trial plots and reconstruction limits. Two steering nozzles act independently of the
+centre blade. Holds 1/2 and 3/4 share sliding covers. The cargo drawer offers sea,
+river, light and ballasted states. Old saves without a load record use summer load.
+Unity 6000.6.0f1 passed 354 EditMode and 210 PlayMode cases in an isolated project.
+Stopping time, small-helm turns, shaft ratio, tank subdivision and offsets need
+vessel-specific evidence. Physical bridge dials are static.
+
 ## Volgoneft 1577, 2026-12-25
 
 The existing tanker uses the serial open-screw configuration and Blender model.

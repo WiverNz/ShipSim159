@@ -1,0 +1,215 @@
+{
+  "fullPlay": {
+    "passed": "210",
+    "failed": "0",
+    "skipped": "0",
+    "duration": "386.7281797",
+    "volgoBalt": [
+      "OtherCargoShips_BackOffALightBowTouch(\"VolgoBalt295AR.json\")",
+      "LoadedVessel_FloatsLevelAtItsDesignDraft(\"VolgoBalt295AR.json\")",
+      "EveryVessel_PlaysOnlyWhatItsDataAndModelSupport(\"volgobalt-295ar\")",
+      "ExistingPrefabMovesPairedCoversAndThreeSteeringStocks",
+      "VolgoBalt_CatalogueAndSlidingCovers"
+    ]
+  },
+  "checkedEdit": {
+    "passed": "354",
+    "failed": "0",
+    "skipped": "0",
+    "duration": "17.3400685",
+    "volgoBalt": [
+      "EveryVesselSupportsNineStableViewsAndSaveRoundTrips(\"volgobalt-295ar\")",
+      "CrashStop_TrackReachIsWithinImoLimit(\"VolgoBalt295AR.json\")",
+      "FullAhead_DeepWater_ReachesPublishedLoadedSpeed(\"VolgoBalt295AR.json\",10.0f)",
+      "ShallowWater_SlowsTheVesselWidensTheTurnAndSquatsByTheBow(\"VolgoBalt295AR.json\")",
+      "TelegraphSteps_GiveIncreasingSpeeds(\"VolgoBalt295AR.json\")",
+      "TurningCircle_MeetsImoCriteriaAndIsSymmetric(\"VolgoBalt295AR.json\")",
+      "ZigZag_MeetsImoOvershootCriteria(\"VolgoBalt295AR.json\")",
+      "ProjectVessel_LinearCoefficientsTraceToClarkeAndSoding(\"VolgoBalt295AR.json\")",
+      "VesselJson_IsValid(\"VolgoBalt295AR.json\")",
+      "GeneratedCameraViews_StandClearOfTheModel(\"volgobalt-295ar\")",
+      "GeneratedLights_AftMastheadAboveForwardAndSideLightsOnTheBeam(\"volgobalt-295ar\")",
+      "GeneratedModel_MatchesTheVesselDimensions(\"volgobalt-295ar\")",
+      "FourHoldsRequireTheCorrespondingCoverAndShareDeadweightWithBallast",
+      "SummerAndRiverLoadLinesRoundTripWithoutChangingSharedDensity",
+      "TwoJetsAndOneCentreRudderActSeparately"
+    ]
+  },
+  "checkedPlay": {
+    "passed": "6",
+    "failed": "0",
+    "skipped": "0",
+    "duration": "8.3215408",
+    "volgoBalt": [
+      "OtherCargoShips_BackOffALightBowTouch(\"VolgoBalt295AR.json\")",
+      "LoadedVessel_FloatsLevelAtItsDesignDraft(\"VolgoBalt295AR.json\")",
+      "ExistingPrefabMovesPairedCoversAndThreeSteeringStocks",
+      "VolgoBalt_CatalogueAndSlidingCovers"
+    ]
+  },
+  "unity": "6000.6.0f1 / Win64",
+  "scope": "Full PlayMode before the last cosmetic FBX revision. Full EditMode, targeted PlayMode and the river scene repeated with the final export.",
+  "river": "| volgobalt-295ar | 5.8 kn / 10.7 km/h | 58% | n/a | 4.2 m | 0.2 deg | 0.08 m | 0.25 m | 8.0 m | no controller |",
+  "grounding": {
+    "name": "light bow touch, full astern",
+    "vessel": "2-95A/R",
+    "phase": "recovery",
+    "dt": 0.019999999552965164,
+    "approachMps": 0.30000001192092896,
+    "slope": 0.009999999776482582,
+    "groundedBowZ": 12.760631561279297,
+    "groundedReactionN": 183197.453125,
+    "groundedHoldingN": 64119.08984375,
+    "contactSpeedMps": 0.2871258854866028,
+    "recoveryThrustN": -88889.609375,
+    "maxReactionN": 183200.6875,
+    "maxRiseM": 0.0,
+    "verticalRmsMps": 0.0002910949115175754,
+    "minClearanceM": -0.008581161499023438,
+    "freed": true,
+    "timeToFreeS": 93.59630584716797,
+    "finalZ": 21.270627975463867,
+    "frictionWorkJ": -192444.0,
+    "frictionEnergyGainJ": 0.1937396079301834
+  },
+  "static": [
+    "Light 1252000 bow 0.9413342 stern 1.265061 KG 4.5 GM 6.865985",
+    "Ballast 3083000 bow 2.199796 stern 2.987155 KG 2.849351 GM 3.574699",
+    "River 4312000 bow 3.520003 stern 3.679364 KG 3.802227 GM 1.91988",
+    "Loaded 4760000 bow 3.847834 stern 3.850917 KG 4.029706 GM 1.580284"
+  ],
+  "trials": {
+    "Ahead": {
+      "trial": "Ahead",
+      "time_s": "1200.00",
+      "east_m": "0.000",
+      "north_m": "5291.228",
+      "kmh": "18.532",
+      "heading_deg": "0.000",
+      "port_rpm": "297.15",
+      "stbd_rpm": "297.15",
+      "diameter_m": "0.00"
+    },
+    "Stop": {
+      "trial": "Stop",
+      "time_s": "279.68",
+      "east_m": "0.000",
+      "north_m": "645.710",
+      "kmh": "-0.001",
+      "heading_deg": "0.000",
+      "port_rpm": "-284.59",
+      "stbd_rpm": "-284.59",
+      "diameter_m": "0.00"
+    },
+    "Port": {
+      "trial": "Port",
+      "time_s": "1200.00",
+      "east_m": "-73.391",
+      "north_m": "200.752",
+      "kmh": "8.302",
+      "heading_deg": "-1100.997",
+      "port_rpm": "281.77",
+      "stbd_rpm": "282.69",
+      "diameter_m": "300.21"
+    },
+    "Starboard": {
+      "trial": "Starboard",
+      "time_s": "1200.00",
+      "east_m": "73.391",
+      "north_m": "200.752",
+      "kmh": "8.302",
+      "heading_deg": "1100.997",
+      "port_rpm": "282.69",
+      "stbd_rpm": "281.77",
+      "diameter_m": "300.21"
+    },
+    "Turn15": {
+      "trial": "Turn15",
+      "time_s": "1200.00",
+      "east_m": "216.842",
+      "north_m": "470.168",
+      "kmh": "12.236",
+      "heading_deg": "792.703",
+      "port_rpm": "292.47",
+      "stbd_rpm": "291.78",
+      "diameter_m": "601.43"
+    },
+    "Coast": {
+      "trial": "Coast",
+      "time_s": "1200.00",
+      "east_m": "0.000",
+      "north_m": "2445.278",
+      "kmh": "3.483",
+      "heading_deg": "0.000",
+      "port_rpm": "0.00",
+      "stbd_rpm": "0.00",
+      "diameter_m": "0.00"
+    },
+    "Single": {
+      "trial": "Single",
+      "time_s": "1200.00",
+      "east_m": "1986.806",
+      "north_m": "2908.343",
+      "kmh": "13.746",
+      "heading_deg": "52.105",
+      "port_rpm": "291.59",
+      "stbd_rpm": "0.00",
+      "diameter_m": "13856.12"
+    },
+    "Split": {
+      "trial": "Split",
+      "time_s": "1200.00",
+      "east_m": "1257.681",
+      "north_m": "-206.524",
+      "kmh": "7.016",
+      "heading_deg": "156.927",
+      "port_rpm": "276.24",
+      "stbd_rpm": "-273.94",
+      "diameter_m": "2088.69"
+    },
+    "Astern": {
+      "trial": "Astern",
+      "time_s": "1200.00",
+      "east_m": "0.045",
+      "north_m": "-3953.785",
+      "kmh": "-14.404",
+      "heading_deg": "-0.004",
+      "port_rpm": "-297.45",
+      "stbd_rpm": "-297.45",
+      "diameter_m": "0.00"
+    },
+    "Wind": {
+      "trial": "Wind",
+      "time_s": "1200.00",
+      "east_m": "-2084.694",
+      "north_m": "3671.312",
+      "kmh": "17.805",
+      "heading_deg": "-58.109",
+      "port_rpm": "297.12",
+      "stbd_rpm": "297.12",
+      "diameter_m": "32007.64"
+    },
+    "Shoal": {
+      "trial": "Shoal",
+      "time_s": "1200.00",
+      "east_m": "0.000",
+      "north_m": "4375.510",
+      "kmh": "14.908",
+      "heading_deg": "0.000",
+      "port_rpm": "294.22",
+      "stbd_rpm": "294.22",
+      "diameter_m": "0.00"
+    },
+    "Zigzag": {
+      "trial": "Zigzag",
+      "time_s": "1200.00",
+      "east_m": "1.652",
+      "north_m": "5549.640",
+      "kmh": "16.421",
+      "heading_deg": "13.753",
+      "port_rpm": "297.11",
+      "stbd_rpm": "297.10",
+      "diameter_m": "1664.88"
+    }
+  }
+}

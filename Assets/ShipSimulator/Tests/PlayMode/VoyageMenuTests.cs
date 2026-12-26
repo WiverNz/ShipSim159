@@ -39,6 +39,8 @@ namespace ShipSimulator.Tests
             originalVesselId = VesselSelection.SelectedId;
             if (TestContext.CurrentContext.Test.MethodName == nameof(Volgoneft_UsesExistingCatalogueSlotAndDisplaysTankControls))
                 VesselSelection.SelectedId = "volgoneft-1577";
+            if (TestContext.CurrentContext.Test.MethodName == nameof(VolgoBalt_CatalogueAndSlidingCovers))
+                VesselSelection.SelectedId = "volgobalt-295ar";
             yield return SceneManager.LoadSceneAsync("GorodetsTrainingScene", LoadSceneMode.Additive);
             voyageScene = SceneManager.GetSceneByName("GorodetsTrainingScene");
             SceneManager.SetActiveScene(voyageScene);
@@ -301,6 +303,28 @@ namespace ShipSimulator.Tests
                 var rect = RectTransformUtility.CalculateRelativeRectTransformBounds(panel.transform, button.transform);
                 Assert.That(rect.center.y, Is.InRange(bounds.yMin, bounds.yMax), button.name);
             }
+        }
+
+        [UnityTest]
+        public IEnumerator VolgoBalt_CatalogueAndSlidingCovers()
+        {
+            menu.ShowVoyages();
+            yield return Capture("volgobalt-menu.png");
+            menu.StartVoyage("GorodetsTrainingScene");
+            yield return null;
+            yield return null;
+            var ship = Object.FindAnyObjectByType<ShipPhysicsController>();
+            Assert.That(ship.SlidingCovers, Is.True);
+            var hud = Object.FindAnyObjectByType<ShipTelemetryUI>();
+            var layout = hud.GetComponent<HudLayout>();
+            layout.Select(1);
+            layout.RefreshLayout();
+            yield return null;
+            var panel = System.Array.Find(hud.GetComponentsInChildren<HudPanelFlow>(), p => p.name == "MachineryBlock");
+            Assert.That(panel.GetComponentsInChildren<HudButton>().Length, Is.EqualTo(8));
+            ship.ToggleCover(2);
+            Assert.That(menu.CaptureSave().loading.coverTarget.y, Is.EqualTo(1));
+            yield return Capture("volgobalt-controls.png", hud.GetComponent<Canvas>());
         }
 
         private IEnumerator Capture(string name, Canvas source = null)

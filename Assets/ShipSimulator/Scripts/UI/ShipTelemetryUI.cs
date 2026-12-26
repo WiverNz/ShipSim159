@@ -198,11 +198,29 @@ namespace ShipSimulator.UI
             {
                 var c = ship.Data.loading.compartments[selectedLoadCompartment];
                 float kg = ship.CompartmentMassKg(selectedLoadCompartment);
-                string id = Localization.Source(c.id).ToUpper(Localization.Culture);
+                string id = ship.SlidingCovers && c.kind == "cargo"
+                    ? Localization.Get("volgobalt.hold", selectedLoadCompartment + 1)
+                    : ship.SlidingCovers && c.id.StartsWith("DB ", StringComparison.Ordinal)
+                        ? Localization.Get("volgobalt.bottom", c.id.Substring(3))
+                        : ship.SlidingCovers && c.id.StartsWith("Wing ", StringComparison.Ordinal)
+                            ? Localization.Get("volgobalt.side", c.id.Substring(5))
+                            : Localization.Source(c.id);
+                id = id.ToUpper(Localization.Culture);
+                if (ship.SlidingCovers && c.kind == "cargo") id += $"   {c.volumeM3:F0} m³   {kg / c.capacityKg:P0}";
                 if (ship.Tanker) id += $"   {kg / c.densityKgM3:F1} m³   {kg / c.capacityKg:P0}";
                 loadingText.text = string.Format(Localization.Culture, "{0}\n{1:F1} / {2:F0} t", id, kg / 1000, c.capacityKg / 1000) +
                     Localization.Get("text.total.0.f0.t.draft.1.f2.m.trim.2.0.00.0.00.m.3.ddb53b5d", ship.CurrentMassKg / 1000, ship.EstimatedDraftM, ship.EstimatedTrimM, Localization.Source(ship.LoadingStatus)) +
                     (ship.HydrostaticRange == HydrostaticRange.Supported ? "" : Localization.Get("text.outside.tables.00bd8182"));
+            }
+            if (machineryText != null && ship.SlidingCovers)
+            {
+                Vector2 travel = ship.CoverTravel;
+                string Pair(float position, int first) => position == 0 ? Localization.Get("text.closed.c21ead06") :
+                    Localization.Get("volgobalt.covers", position > 0 ? first : first + 1) +
+                    " " + Mathf.Abs(position).ToString("P0", Localization.Culture);
+                string line = Localization.Get(ship.RiverLoadLine ? "volgobalt.river" : "volgobalt.sea");
+                machineryText.text = $"{line}   {Pair(travel.x, 1)}   {Pair(travel.y, 3)}\n" +
+                    Localization.Get(ship.CoversMoving ? "volgobalt.motion" : "volgobalt.pumps");
             }
             if (machineryText != null && ship.Tanker)
             {
@@ -261,7 +279,7 @@ namespace ShipSimulator.UI
             cameraText.text = followCamera == null
                 ? Localization.Get("text.camera.582ff0d0")
                 : FormatCameraStatus(
-                    ship.Tanker && followCamera.ViewIndex == 8 ? "NAVIGATOR / STATIC DIALS" : followCamera.ViewName,
+                    (ship.Tanker || ship.SlidingCovers) && followCamera.ViewIndex == 8 ? "NAVIGATOR / STATIC DIALS" : followCamera.ViewName,
                     followCamera.ViewIndex,
                     followCamera.ViewCount);
             headingTapeText.text = BuildHeadingTape(heading);
@@ -348,6 +366,7 @@ namespace ShipSimulator.UI
             BuildLoadingControls();
             HudPanelFlow.Configure(loadingText, 1, 3);
             if (ship.Tanker) HudPanelFlow.Configure(machineryText, 3, 3, 3, 3);
+            else if (ship.SlidingCovers) HudPanelFlow.Configure(machineryText, 2, 2, 4);
             else HudPanelFlow.Configure(machineryText, 2, 2);
             HudPanelFlow.Configure(tackleText, 4, 3, 4);
 
@@ -495,6 +514,27 @@ namespace ShipSimulator.UI
         private void BuildMachineryControls()
         {
             machineryText = null;
+            if (ship.SlidingCovers)
+            {
+                var panel = AnchoredPanel("MachineryBlock", Vector2.zero, Vector2.zero, Vector2.zero,
+                    new Vector2(20, 326), new Vector2(330, 142));
+                machineryText = Label(panel, "HOLDS", 13, TextAnchor.UpperCenter,
+                    new Vector2(4, 90), new Vector2(-4, -5));
+                var presets = new[] { "light", "ballast", "sea", "river" };
+                for (int i = 0; i < 4; i++)
+                {
+                    int index = i;
+                    Button(panel, Localization.Get("volgobalt." + presets[i]),
+                        new Vector2(i % 2 * 150 - 75, 12 - i / 2 * 36), new Vector2(137, 31), () => ship.SetTankPreset(index));
+                }
+                for (int i = 0; i < 4; i++)
+                {
+                    int index = i;
+                    Button(panel, Localization.Get("volgobalt.covers", i + 1),
+                        new Vector2(i * 72 - 108, -60), new Vector2(63, 31), () => ship.ToggleCover(index));
+                }
+                return;
+            }
             if (ship.Tanker)
             {
                 var aux = ship.Tanker;

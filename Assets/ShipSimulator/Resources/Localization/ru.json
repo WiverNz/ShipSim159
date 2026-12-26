@@ -1871,6 +1871,70 @@
     {
       "key": "map.legendText",
       "value": "Бирюза: безопасно; жёлтый: мелко\nКрасный: опасно; фиолетовый: объект\nГолубой: прогноз; серый: след\nКруги: ½ / весь радиус; жёлтый: цель"
+    },
+    {
+      "key": "volgobalt.light",
+      "value": "ПОРОЖНЕМ"
+    },
+    {
+      "key": "volgobalt.ballast",
+      "value": "БАЛЛАСТ"
+    },
+    {
+      "key": "volgobalt.sea",
+      "value": "МОРЕ"
+    },
+    {
+      "key": "volgobalt.river",
+      "value": "РЕКА"
+    },
+    {
+      "key": "volgobalt.motion",
+      "value": "Для сдвига крышек снизьте ход до 0,25 м/с"
+    },
+    {
+      "key": "volgobalt.pumps",
+      "value": "Балластные насосы 2 × 100 м³/ч"
+    },
+    {
+      "key": "volgobalt.covers",
+      "value": "Т{0}"
+    },
+    {
+      "key": "volgobalt.status",
+      "value": "ПРОВЕРЬТЕ ЛЮК И ЛИМИТ"
+    },
+    {
+      "key": "volgobalt.hold",
+      "value": "Трюм {0}"
+    },
+    {
+      "key": "volgobalt.fore",
+      "value": "Форпик"
+    },
+    {
+      "key": "volgobalt.aft",
+      "value": "Ахтерпик"
+    },
+    {
+      "key": "volgobalt.fuel",
+      "value": "Топливо"
+    },
+    {
+      "key": "volgobalt.stores",
+      "value": "Запасы"
+    },
+    {
+      "key": "volgobalt.bottom",
+      "value": "Двойное дно {0}"
+    },
+    {
+      "key": "volgobalt.side",
+      "value": "Бортовая цистерна {0}"
+    },
+    {
+      "key": "volgobalt.preset",
+      "value": "ОСТАНОВИТЕСЬ ДЛЯ СМЕНЫ ЗАГРУЗКИ"
     }
   ]
 }

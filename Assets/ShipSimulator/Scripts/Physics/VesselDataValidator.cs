@@ -114,9 +114,16 @@ namespace ShipSimulator.Physics
                 if (nozzle != null && nozzle.enabled)
                 {
                     if (!InRange(nozzle.thrustDeflectionFactor, 0f, 1f) || !Positive(nozzle.passiveAreaM2) ||
-                        !Positive(nozzle.passiveNormalSlope) || rd.count != p.count)
+                        !Positive(nozzle.passiveNormalSlope) || (!nozzle.centreRudder && rd.count != p.count))
                         return Fail("Steering nozzles require valid coefficients and one nozzle per shaft.", out error);
-                    for (int i = 0; i < p.count; i++)
+                    if (nozzle.centreRudder)
+                    {
+                        if (p.count != 2 || rd.count != 1 || rd.lateralPositionsM[0] != 0 ||
+                            p.lateralPositionsM[0] * p.lateralPositionsM[1] >= 0 ||
+                            rd.longitudinalPositionM >= Mathf.Min(p.longitudinalPositionsM[0], p.longitudinalPositionsM[1]))
+                            return Fail("A centre rudder must be aft of two flanking nozzles.", out error);
+                    }
+                    else for (int i = 0; i < p.count; i++)
                         if (Mathf.Abs(rd.lateralPositionsM[i] - p.lateralPositionsM[i]) > .01f ||
                             Mathf.Abs(rd.longitudinalPositionM - p.longitudinalPositionsM[i]) > .01f)
                             return Fail("Steering nozzle and shaft positions must coincide.", out error);
@@ -174,25 +181,36 @@ namespace ShipSimulator.Physics
                     !Positive(loading.maximumTransferSpeedMps) || loading.compartments == null ||
                     loading.compartments.Length == 0 || loading.compartments.Length > 32 || !Positive(m.deadweightKg))
                     return Fail("Loading configuration is invalid.", out error);
+                if (loading.riverDeadweightKg != 0 && (!InRange(loading.riverDeadweightKg, 1, m.deadweightKg) ||
+                    !Positive(loading.ballastPumpM3H)))
+                    return Fail("Invalid river deadweight or ballast rate.", out error);
                 if (loading.liquidTransfer && (!Positive(loading.cargoPumpM3H) || !Positive(loading.ballastPumpM3H) ||
                     !Positive(loading.strippingPumpM3H) || !Positive(loading.fuelKgPerKwh)))
                     return Fail("Liquid transfer rates and fuel consumption must be positive.", out error);
+                if (loading.slidingCovers && (loading.compartments.Length < 4 || loading.liquidTransfer ||
+                    !InRange(loading.coamingHeightM, 0, d.depthMouldedM) ||
+                    !Positive(loading.riverDeadweightKg)))
+                    return Fail("Sliding covers require four dry holds and two load lines.", out error);
                 float initial = 0;
                 var ids = new System.Collections.Generic.HashSet<string>();
                 foreach (LoadCompartment c in loading.compartments)
                 {
                     if (c == null || string.IsNullOrWhiteSpace(c.id) || !ids.Add(c.id) ||
                         (c.kind != "cargo" && c.kind != "ballast" && c.kind != "consumables") ||
+                        (loading.slidingCovers && (c.kind == "cargo") != (ids.Count <= 4)) ||
+                        (loading.slidingCovers && (!InRange(c.ballastedKg, 0, c.capacityKg) ||
+                            (c.kind == "cargo" && !Positive(c.volumeM3)))) ||
                         !Positive(c.capacityKg) || !InRange(c.initialKg, 0, c.capacityKg) || !Positive(c.transferKgPerSecond) ||
-                        !FiniteVector(c.centreLocalM) || (!loading.liquidTransfer && c.centreLocalM.x != 0) ||
-                        (loading.liquidTransfer && (!Positive(c.volumeM3) || !Positive(c.densityKgM3) ||
+                        !FiniteVector(c.centreLocalM) || (!loading.liquidTransfer && c.densityKgM3 == 0 && c.centreLocalM.x != 0) ||
+                        ((loading.liquidTransfer || c.densityKgM3 != 0) && (!Positive(c.volumeM3) || !Positive(c.densityKgM3) ||
                          Mathf.Abs(c.volumeM3 * c.densityKgM3 - c.capacityKg) > .5f ||
                          !InRange(c.ballastedKg, 0, c.capacityKg) ||
                          Mathf.Abs(c.centreLocalM.x) + c.sizeM.x / 2 > d.beamOverallM / 2)) ||
                         !FiniteVector(c.sizeM) || !Positive(c.sizeM.x) || !Positive(c.sizeM.y) || !Positive(c.sizeM.z) ||
                         c.sizeM.x > d.beamOverallM || Mathf.Abs(c.centreLocalM.z) + c.sizeM.z / 2 > d.lengthOverallM / 2 ||
                         c.centreLocalM.y - c.sizeM.y / 2 < data.hydrostatics.waterlineLocalY - d.loadedDraftM ||
-                        c.centreLocalM.y + c.sizeM.y / 2 > data.hydrostatics.waterlineLocalY - d.loadedDraftM + d.depthMouldedM)
+                        c.centreLocalM.y + c.sizeM.y / 2 > data.hydrostatics.waterlineLocalY - d.loadedDraftM +
+                            d.depthMouldedM + (loading.slidingCovers && c.kind == "cargo" ? loading.coamingHeightM : 0))
                         return Fail("Loading compartment is invalid or outside the supported layout.", out error);
                     initial += c.initialKg;
                 }

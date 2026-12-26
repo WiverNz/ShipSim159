@@ -46,6 +46,7 @@ namespace ShipSimulator.Physics
         private ManoeuvringOutput diagnostics;
         private Vector3 relativeWaterVelocity;
         private float effectiveDraft;
+        private float[] shaftImmersion;
         private LoadingState loading;
         public ShipSimulator.Visuals.TankerEquipment Tanker { get; private set; }
         private int fuelIndex = -1;
@@ -53,16 +54,32 @@ namespace ShipSimulator.Physics
         private int transferSource = -1, transferTarget = -1;
         public float FuelKg => fuelIndex < 0 ? 0 : loading.massKg[fuelIndex];
 
+        public bool SlidingCovers => loading != null && data.loading.slidingCovers;
+        public bool RiverLoadLine => loading != null && loading.river;
+        public Vector2 CoverTravel => loading?.coverTravel ?? Vector2.zero;
+        public bool CoversMoving => SlidingCovers && !loading.coverTravel.Equals(loading.coverTarget);
+
+        public void ToggleCover(int hold)
+        {
+            if (!SlidingCovers || hold < 0 || hold >= 4) return;
+            int pair = hold / 2;
+            float target = hold % 2 == 0 ? 1 : -1;
+            loading.coverTarget[pair] = loading.coverTarget[pair] == target ? 0 : target;
+        }
+
         public void SetTankPreset(int preset)
         {
-            if (!Tanker || preset < 0 || preset > 2) return;
+            if ((!Tanker && !SlidingCovers) || preset < 0 || preset > (SlidingCovers ? 3 : 2)) return;
+            if (SlidingCovers)
+                foreach (float command in engineCommands)
+                    if (Mathf.Abs(command) > .001f) { loadingStatus = "STOP ENGINES TO TRANSFER"; return; }
             if (body.linearVelocity.magnitude > data.loading.maximumTransferSpeedMps)
             {
                 loadingStatus = "STOP TO CHANGE PRESET";
                 return;
             }
             StopLoading();
-            loading = LoadingModel.Initial(data, preset == 2 ? 1 : 0);
+            loading = preset == 3 ? LoadingModel.River(data) : LoadingModel.Initial(data, preset == 2 ? 1 : 0);
             if (preset == 1)
                 for (int i = 0; i < loading.massKg.Length; i++)
                     loading.massKg[i] = data.loading.compartments[i].ballastedKg;
@@ -196,6 +213,7 @@ namespace ShipSimulator.Physics
                 return;
             }
             Tanker = GetComponent<ShipSimulator.Visuals.TankerEquipment>();
+            if (data.steeringNozzle?.centreRudder == true) shaftImmersion = new float[data.propeller.count];
             if (Tanker) fuelIndex = Array.FindIndex(data.loading.compartments, c => c.id == "Fuel");
             ConfigureLoading(data.massProperties.loadFraction);
         }
@@ -290,7 +308,8 @@ namespace ShipSimulator.Physics
                 ExternalY = externalY,
                 ExternalN = externalN,
                 HasPropellerImmersion = loading != null,
-                PropellerImmersion = loading != null ? LocalPropellerImmersion() : 1f
+                PropellerImmersion = loading != null ? LocalPropellerImmersion() : 1f,
+                ShaftImmersion = loading != null ? shaftImmersion : null
             };
             PropellerImmersion = input.PropellerImmersion;
             externalX = externalY = externalN = 0f;
@@ -312,7 +331,7 @@ namespace ShipSimulator.Physics
                 waterLevel, diagnostics.SupportFraction);
 
             hydrostatics.Apply(body, transform, waterLevel, diagnostics.BowSquatM, diagnostics.SternSquatM,
-                Tanker ? windVelocityMps : Vector3.zero);
+                Tanker || SlidingCovers ? windVelocityMps : Vector3.zero);
             effectiveDraft = Mathf.Max(KeelDepth(0.5f * parameters.Lpp), KeelDepth(0f), KeelDepth(-0.5f * parameters.Lpp));
             // Skegs and foils reach below the lifted hull, so they set the clearance that matters.
             if (SupportModel.Lifts(data.support))
@@ -364,7 +383,9 @@ namespace ShipSimulator.Physics
             {
                 Vector3 hub = transform.TransformPoint(propeller.lateralPositionsM[i], axis, propeller.longitudinalPositionsM[i]);
                 float depth = waterLevel - diagnostics.SternSquatM - hub.y;
-                sum += Mathf.Clamp01((depth + 0.5f * propeller.diameterM) / propeller.diameterM);
+                float wet = Mathf.Clamp01((depth + 0.5f * propeller.diameterM) / propeller.diameterM);
+                if (shaftImmersion != null) shaftImmersion[i] = wet;
+                sum += wet;
             }
             return propeller.count > 0 ? sum / propeller.count : 1f;
         }
@@ -478,6 +499,20 @@ namespace ShipSimulator.Physics
         private void StepLoading(float dt)
         {
             if (loading == null || dt <= 0) return;
+            if (SlidingCovers && body.linearVelocity.magnitude <= data.loading.maximumTransferSpeedMps)
+            {
+                for (int pair = 0; pair < 2; pair++)
+                {
+                    float direction = pair == 0 ? 1 : -1;
+                    float target = loading.coverTarget[pair] * direction;
+                    float current = loading.coverTravel[pair] * direction;
+                    // Opening the inner hold ends after pairing. The outer hold needs a second traverse.
+                    float limit = target < 0 ? -.5f : target;
+                    current = current < 0 ? current * .5f : current;
+                    current = Mathf.MoveTowards(current, limit, dt / 90);
+                    loading.coverTravel[pair] = direction * (current < 0 ? 2 * current : current);
+                }
+            }
             bool active = false;
             foreach (float command in loading.commands) active |= command != 0;
             if (!active && transferTarget < 0)
@@ -520,7 +555,8 @@ namespace ShipSimulator.Physics
                 }
             }
             bool changed = LoadingModel.Step(data, loading, dt, accessible, rate);
-            loadingStatus = changed ? "TRANSFERRING" : Tanker ? "LIMIT REACHED" : "LIMIT REACHED / OPEN HATCHES HALFWAY";
+            loadingStatus = changed ? "TRANSFERRING" : Tanker ? "LIMIT REACHED" :
+                SlidingCovers ? "CHECK HATCH / LIMIT" : "LIMIT REACHED / OPEN HATCHES HALFWAY";
             if (changed) ApplyLoading(VesselParameters.Create(data, loading, parameters));
         }
 

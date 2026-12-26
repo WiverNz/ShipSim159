@@ -1871,6 +1871,70 @@
     {
       "key": "map.legendText",
       "value": "Teal: safe; amber: shallow; red: danger\nYellow: route / goal; violet: obstacle\nCyan: prediction; grey: track\nRings: half / full range; edges: off-screen marks"
+    },
+    {
+      "key": "volgobalt.light",
+      "value": "LIGHT"
+    },
+    {
+      "key": "volgobalt.ballast",
+      "value": "BALLAST"
+    },
+    {
+      "key": "volgobalt.sea",
+      "value": "SEA"
+    },
+    {
+      "key": "volgobalt.river",
+      "value": "RIVER"
+    },
+    {
+      "key": "volgobalt.motion",
+      "value": "Sliding covers below 0.25 m/s"
+    },
+    {
+      "key": "volgobalt.pumps",
+      "value": "Ballast pumps 2 × 100 m³/h"
+    },
+    {
+      "key": "volgobalt.covers",
+      "value": "H{0}"
+    },
+    {
+      "key": "volgobalt.status",
+      "value": "CHECK HATCH / LIMIT"
+    },
+    {
+      "key": "volgobalt.hold",
+      "value": "Hold {0}"
+    },
+    {
+      "key": "volgobalt.fore",
+      "value": "Forepeak"
+    },
+    {
+      "key": "volgobalt.aft",
+      "value": "Aft peak"
+    },
+    {
+      "key": "volgobalt.fuel",
+      "value": "Fuel"
+    },
+    {
+      "key": "volgobalt.stores",
+      "value": "Stores"
+    },
+    {
+      "key": "volgobalt.bottom",
+      "value": "Double bottom {0}"
+    },
+    {
+      "key": "volgobalt.side",
+      "value": "Wing tank {0}"
+    },
+    {
+      "key": "volgobalt.preset",
+      "value": "STOP TO CHANGE PRESET"
     }
   ]
 }

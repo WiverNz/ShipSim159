@@ -7,6 +7,7 @@ namespace ShipSimulator.Physics
     public sealed class VesselSteeringNozzle
     {
         public bool enabled;
+        public bool centreRudder;
         public float thrustDeflectionFactor;
         public float passiveAreaM2;
         public float passiveNormalSlope;

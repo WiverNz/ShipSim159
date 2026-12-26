@@ -56,19 +56,22 @@ namespace ShipSimulator.Editor
         }
 
         public static void Run() => RunAt(0);
-        public static void RunVolgoneft()
+        public static void RunVolgoneft() => RunSingle("volgoneft-1577");
+        public static void RunVolgoBalt() => RunSingle("volgobalt-295ar");
+
+        private static void RunSingle(string id)
         {
             var entries = VesselCatalogue.Load().Entries;
             for (int i = 0; i < entries.Count; i++)
             {
-                if (entries[i].id != "volgoneft-1577") continue;
-                SessionState.SetBool("ShipSimulator.Shakedown.TankerOnly", true);
+                if (entries[i].id != id) continue;
+                SessionState.SetBool("ShipSimulator.Shakedown.Single", true);
                 // Let the editor finish indexing before the Play Mode domain reload.
                 int index = i;
                 EditorApplication.delayCall += () => RunAt(index);
                 return;
             }
-            throw new InvalidOperationException("Volgoneft missing from catalogue.");
+            throw new InvalidOperationException(id + " missing from catalogue.");
         }
 
         public static void RunFastCrafts() => RunAt(3);
@@ -183,9 +186,9 @@ namespace ShipSimulator.Editor
                             Debug.LogError("VESSEL_SHAKEDOWN|FAIL: " + error.Message);
                             ReportContacts(ship);
                         }
-                        if (SessionState.GetBool("ShipSimulator.Shakedown.TankerOnly", false))
+                        if (SessionState.GetBool("ShipSimulator.Shakedown.Single", false))
                         {
-                            SessionState.SetBool("ShipSimulator.Shakedown.TankerOnly", false);
+                            SessionState.SetBool("ShipSimulator.Shakedown.Single", false);
                             Finish();
                             return;
                         }
@@ -402,7 +405,8 @@ namespace ShipSimulator.Editor
             }
             hudCanvas.renderMode = RenderMode.ScreenSpaceCamera;
             hudCanvas.worldCamera = camera;
-            hudCanvas.planeDistance = 1f;
+            // Keep the captured overlay in front of nearby wheelhouse frames.
+            hudCanvas.planeDistance = camera.nearClipPlane + .05f;
             foreach (Text text in hudCanvas.GetComponentsInChildren<Text>())
             {
                 if (text.font == null) continue;

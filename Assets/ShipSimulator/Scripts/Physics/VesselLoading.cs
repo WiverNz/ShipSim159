@@ -18,6 +18,9 @@ namespace ShipSimulator.Physics
         public float cargoPumpM3H;
         public float strippingPumpM3H;
         public float ballastPumpM3H;
+        public float riverDeadweightKg;
+        public bool slidingCovers;
+        public float coamingHeightM;
     }
 
     [Serializable]
@@ -30,7 +33,8 @@ namespace ShipSimulator.Physics
         public float densityKgM3;
         public float ballastedKg;
 
-        public Vector3 Centre(float kg) => densityKgM3 <= 0 ? centreLocalM :
+        public bool VariableHeight => densityKgM3 > 0 || (kind == "cargo" && volumeM3 > 0);
+        public Vector3 Centre(float kg) => !VariableHeight ? centreLocalM :
             centreLocalM - Vector3.up * (.5f * sizeM.y * (1 - kg / capacityKg));
         public float initialKg;
         public float transferKgPerSecond;
@@ -42,18 +46,25 @@ namespace ShipSimulator.Physics
     public sealed class LoadingState
     {
         public bool present;
+        public bool river;
+        public Vector2 coverTravel, coverTarget;
         public string[] compartmentIds;
         public float[] massKg;
         public float[] commands;
 
         public LoadingState Copy() => new LoadingState
         {
-            present = present, compartmentIds = (string[])compartmentIds.Clone(),
+            present = present, river = river, coverTravel = coverTravel, coverTarget = coverTarget,
+            compartmentIds = (string[])compartmentIds.Clone(),
             massKg = (float[])massKg.Clone(), commands = (float[])commands.Clone()
         };
 
         public void Validate()
         {
+            for (int pair = 0; pair < 2; pair++)
+                if (!Finite(coverTravel[pair]) || Mathf.Abs(coverTravel[pair]) > 1 ||
+                    !Finite(coverTarget[pair]) || Mathf.Abs(coverTarget[pair]) > 1 || coverTarget[pair] % 1 != 0)
+                    throw new InvalidDataException("Invalid sliding cover position.");
             if (!present || compartmentIds == null || massKg == null || commands == null || massKg.Length == 0 ||
                 massKg.Length > 32 || massKg.Length != commands.Length || massKg.Length != compartmentIds.Length)
                 throw new InvalidDataException("Invalid loading state arrays.");
@@ -86,6 +97,21 @@ namespace ShipSimulator.Physics
             return state;
         }
 
+        public static LoadingState River(VesselData data)
+        {
+            var state = Initial(data);
+            float cargo = 0;
+            for (int i = 0; i < state.massKg.Length; i++)
+                if (data.loading.compartments[i].kind == "cargo") cargo += state.massKg[i];
+            float reduction = Payload(state) - data.loading.riverDeadweightKg;
+            if (data.loading.riverDeadweightKg <= 0 || cargo <= 0 || reduction < 0 || reduction > cargo)
+                throw new InvalidDataException("No valid river load for this vessel.");
+            state.river = true;
+            for (int i = 0; i < state.massKg.Length; i++)
+                if (data.loading.compartments[i].kind == "cargo") state.massKg[i] *= 1 - reduction / cargo;
+            return state;
+        }
+
         public static float Payload(LoadingState state)
         {
             float mass = 0;
@@ -105,7 +131,9 @@ namespace ShipSimulator.Physics
                 if (state.compartmentIds[i] != data.loading.compartments[i].id ||
                     state.massKg[i] > data.loading.compartments[i].capacityKg + .1f)
                     throw new InvalidDataException("Compartment identity changed or capacity exceeded.");
-            if (Payload(state) > Budget(data) + .5f)
+            if (state.river && data.loading.riverDeadweightKg <= 0)
+                throw new InvalidDataException("Vessel has no river load line.");
+            if (Payload(state) > (state.river ? data.loading.riverDeadweightKg : Budget(data)) + .5f)
                 throw new InvalidDataException("Cargo, ballast and stores exceed the shared deadweight budget.");
         }
 
@@ -115,7 +143,7 @@ namespace ShipSimulator.Physics
             if (float.IsNaN(dt) || float.IsInfinity(dt) || dt <= 0) return false;
             bool changed = false;
             float cargo = 0, ballast = 0;
-            if (data.loading.liquidTransfer)
+            if (data.loading.liquidTransfer || data.loading.ballastPumpM3H > 0)
             {
                 for (int i = 0; i < state.commands.Length; i++)
                 {
@@ -130,19 +158,24 @@ namespace ShipSimulator.Physics
                 LoadCompartment c = data.loading.compartments[i];
                 float command = state.commands[i];
                 if ((command < 0) != (pass == 0) || command == 0 || (c.kind == "cargo" && !cargoAccessible)) continue;
+                if (data.loading.slidingCovers && c.kind == "cargo" && !CoverOpen(state, i)) continue;
                 float delta = command * c.transferKgPerSecond * dt;
-                if (data.loading.liquidTransfer)
+                if (data.loading.liquidTransfer || data.loading.ballastPumpM3H > 0)
                 {
-                    if (c.kind == "cargo") delta *= cargoRate / Mathf.Max(1, cargo);
+                    if (data.loading.liquidTransfer && c.kind == "cargo") delta *= cargoRate / Mathf.Max(1, cargo);
                     if (c.kind == "ballast") delta /= Mathf.Max(1, ballast);
                 }
-                if (delta > 0) delta = Mathf.Min(delta, Mathf.Max(0, Budget(data) - Payload(state)));
+                if (delta > 0) delta = Mathf.Min(delta, Mathf.Max(0, (state.river ? data.loading.riverDeadweightKg : Budget(data)) - Payload(state)));
                 float next = Mathf.Clamp(state.massKg[i] + delta, 0, c.capacityKg);
                 changed |= next != state.massKg[i];
                 state.massKg[i] = next;
             }
             return changed;
         }
+
+        // A positive travel opens the forward hold of a pair onto its aft neighbour.
+        public static bool CoverOpen(LoadingState state, int hold) =>
+            state.coverTravel[hold / 2] == (hold % 2 == 0 ? 1 : -1);
 
         public static void MassProperties(VesselData data, LoadingState state, out Vector3 centre, out Vector3 inertia)
         {
@@ -159,7 +192,7 @@ namespace ShipSimulator.Physics
             {
                 LoadCompartment c = data.loading.compartments[i];
                 Vector3 s = c.sizeM;
-                if (c.densityKgM3 > 0) s.y *= state.massKg[i] / c.capacityKg;
+                if (c.VariableHeight) s.y *= state.massKg[i] / c.capacityKg;
                 inertia += state.massKg[i] / 12 * new Vector3(s.y * s.y + s.z * s.z,
                     s.x * s.x + s.z * s.z, s.x * s.x + s.y * s.y);
                 inertia += Parallel(state.massKg[i], c.Centre(state.massKg[i]) - centre);

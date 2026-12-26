@@ -25,6 +25,7 @@ namespace ShipSimulator.Physics
         public float ExternalN;
         // Immersion of the propellers in the hull's actual attitude; otherwise the still-water value is used.
         public bool HasPropellerImmersion;
+        public float[] ShaftImmersion;
         public float PropellerImmersion;
     }
 
@@ -165,12 +166,17 @@ namespace ShipSimulator.Physics
             output.AdvanceSpeed = advance;
             float propellerImmersion = input.HasPropellerImmersion ? Mathf.Clamp01(input.PropellerImmersion) : p.PropellerImmersion;
 
+            bool centre = nozzles && data.steeringNozzle.centreRudder;
+            var shaftImmersion = input.ShaftImmersion?.Length == Shafts.Length ? input.ShaftImmersion : null;
+            float Immersion(int i) => shaftImmersion == null ? propellerImmersion : Mathf.Clamp01(shaftImmersion[i]);
             for (int i = 0; i < Shafts.Length; i++)
             {
-                float thrust = PropellerModel.Evaluate(propeller, p.Rho, Shafts[i].Rps, advance,
+                float shaftAdvance = centre ? (u - r * propeller.lateralPositionsM[i]) * (1f - wake) : advance;
+                float thrust = PropellerModel.Evaluate(propeller, p.Rho, Shafts[i].Rps, shaftAdvance,
                     out float torque, out float coefficient) * data.calibration.thrustMultiplier;
-                thrust *= propellerImmersion;
-                torque *= propellerImmersion;
+                float wet = Immersion(i);
+                thrust *= wet;
+                torque *= wet;
                 PropellerThrustN[i] = thrust;
                 PropellerTorqueNm[i] = torque;
                 propellerCoefficient[i] = coefficient;
@@ -200,23 +206,27 @@ namespace ShipSimulator.Physics
             output.Hull = hullForces;
             output.ResistanceX = speed > 1e-6f ? -ResistanceModel.ResistanceN(p, speed, input.DepthM) * u / speed : 0f;
 
-            for (int j = 0; j < RudderNormalForceN.Length; j++)
+            if (nozzles)
             {
-                int shaft = rudderPropeller[j];
-                if (nozzles)
+                for (int j = 0; j < Shafts.Length; j++)
                 {
-                    float xNozzle = data.rudder.longitudinalPositionM;
-                    float yNozzle = data.rudder.lateralPositionsM[j];
+                    float xNozzle = propeller.longitudinalPositionsM[j];
+                    float yNozzle = propeller.lateralPositionsM[j];
                     Vector2 force = SteeringNozzleModel.Passive(data.steeringNozzle, p.Rho,
-                        new Vector2(u - r * yNozzle, v + r * xNozzle), RudderAngleRad) * propellerImmersion;
-                    RudderNormalForceN[j] = Vector2.Dot(force, new Vector2(Mathf.Sin(RudderAngleRad), Mathf.Cos(RudderAngleRad)));
+                        new Vector2(u - r * yNozzle, v + r * xNozzle), RudderAngleRad) * Immersion(j);
+                    if (!centre) RudderNormalForceN[j] = Vector2.Dot(force, new Vector2(Mathf.Sin(RudderAngleRad), Mathf.Cos(RudderAngleRad)));
                     output.RudderX += force.x;
                     output.RudderY += force.y;
                     output.RudderN += xNozzle * force.y - yNozzle * force.x;
-                    continue;
                 }
+            }
+
+            // The centre blade sits between the two jets, so neither shaft feeds it directly.
+            for (int j = 0; (!nozzles || centre) && j < RudderNormalForceN.Length; j++)
+            {
+                int shaft = rudderPropeller[j];
                 RudderForces rudderForces = RudderModel.Evaluate(p, data.rudder.lateralPositionsM[j], u, v, r,
-                    RudderAngleRad, Shafts[shaft].Rps, propellerCoefficient[shaft], advance);
+                    RudderAngleRad, centre ? 0 : Shafts[shaft].Rps, centre ? 0 : propellerCoefficient[shaft], advance);
                 RudderNormalForceN[j] = rudderForces.NormalForceN;
                 output.RudderX += rudderForces.X;
                 output.RudderY += rudderForces.Y;

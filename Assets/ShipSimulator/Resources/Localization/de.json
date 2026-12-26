@@ -1871,6 +1871,70 @@
     {
       "key": "map.legendText",
       "value": "Türkis: sicher; gelb: flach; rot: Gefahr\nGelb: Route / Ziel; violett: Hindernis\nBlau: Prognose; grau: Spur\nRinge: halber / voller Radius"
+    },
+    {
+      "key": "volgobalt.light",
+      "value": "LEER"
+    },
+    {
+      "key": "volgobalt.ballast",
+      "value": "BALLAST"
+    },
+    {
+      "key": "volgobalt.sea",
+      "value": "SEE"
+    },
+    {
+      "key": "volgobalt.river",
+      "value": "FLUSS"
+    },
+    {
+      "key": "volgobalt.motion",
+      "value": "Lukenfahrt unter 0,25 m/s"
+    },
+    {
+      "key": "volgobalt.pumps",
+      "value": "Ballastpumpen 2 × 100 m³/h"
+    },
+    {
+      "key": "volgobalt.covers",
+      "value": "L{0}"
+    },
+    {
+      "key": "volgobalt.status",
+      "value": "LUKE UND GRENZE PRÜFEN"
+    },
+    {
+      "key": "volgobalt.hold",
+      "value": "Laderaum {0}"
+    },
+    {
+      "key": "volgobalt.fore",
+      "value": "Vorpiek"
+    },
+    {
+      "key": "volgobalt.aft",
+      "value": "Achterpiek"
+    },
+    {
+      "key": "volgobalt.fuel",
+      "value": "Kraftstoff"
+    },
+    {
+      "key": "volgobalt.stores",
+      "value": "Vorräte"
+    },
+    {
+      "key": "volgobalt.bottom",
+      "value": "Doppelboden {0}"
+    },
+    {
+      "key": "volgobalt.side",
+      "value": "Seitentank {0}"
+    },
+    {
+      "key": "volgobalt.preset",
+      "value": "ZUM UMLADEN ANHALTEN"
     }
   ]
 }

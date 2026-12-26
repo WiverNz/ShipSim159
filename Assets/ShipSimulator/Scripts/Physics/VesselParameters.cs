@@ -58,7 +58,7 @@ namespace ShipSimulator.Physics
         {
             Data = data;
             LoadFraction = Mathf.Clamp01(loadFraction);
-            Rho = data.hydrostatics.waterDensityKgM3;
+            Rho = loading != null && loading.river ? 1000 : data.hydrostatics.waterDensityKgM3;
             Lpp = data.dimensions.lengthBetweenPerpendicularsM;
             Loa = data.dimensions.lengthOverallM;
             Beam = data.dimensions.beamMouldedM;

@@ -321,6 +321,7 @@ namespace ShipSimulator.Editor
         {
             // The authored 14352 and 342U models own their visual hierarchy; keep catalogue rebuilds
             // on that path so a rebuild cannot restore the old generated mesh.
+            if (design.Id == VolgoBalt.Id) return VolgoBaltIntegrator.UpdatePrefab();
             if (design.Id == Volgoneft.Id) return VolgoneftIntegrator.UpdatePrefab();
             if (design.Id == Luch.Id) return Luch14352ModelIntegrator.UpdatePrefab();
             if (design.Id == Meteor.Id) return Meteor342UModelIntegrator.UpdatePrefab();
